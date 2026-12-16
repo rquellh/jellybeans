@@ -151,7 +151,7 @@ describe('after the last jar', () => {
     frames.advance(3);
     expect(screen.getByText('Your total')).toBeVisible();
     expect(sound.landed).toBe(landed);
-    expect(buttons()).toEqual(['Mute sound', 'Play again']);
+    expect(buttons()).toEqual(['Mute sound', 'Share', 'Play again']);
 
     await user.click(button('Play again'));
     frames.advance(2);
