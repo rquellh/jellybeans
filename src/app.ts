@@ -20,32 +20,44 @@ function isOnButton(event: Event): boolean {
   return [...document.querySelectorAll('button')].some((button) => path.includes(button));
 }
 
-function listenToStage(stage: HTMLElement, game: Game, sound: Sound): void {
-  stage.addEventListener('pointerdown', (event) => {
+/** A press anywhere but on a button plays the game. */
+function listenToPresses(page: Page, game: Game, sound: Sound): void {
+  /** The finger or mouse that pressed last. Lifting another one, as from a button, does not stop the pour. */
+  let pressing: number | null = null;
+  window.addEventListener('pointerdown', (event) => {
     if (isOnButton(event) || event.button) {
       return;
     }
     event.preventDefault();
-    stage.focus({ preventScroll: true });
+    page.mute.blur(); // or the space bar would still press it
+    pressing = event.pointerId;
     try {
-      stage.setPointerCapture(event.pointerId);
+      page.stage.setPointerCapture(event.pointerId);
     } catch {
       // The pointer is already gone. Its pointerup still ends the pour.
     }
     game.press();
   });
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    stage.addEventListener(type, () => {
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
+    window.addEventListener(type, (event) => {
       sound.unlock();
-      game.release();
+      if (event.pointerId === pressing) {
+        game.release();
+      }
     });
   }
+  // Without this, lifting the finger would also click a Play again button that has just appeared under it.
+  window.addEventListener('touchend', (event) => {
+    if (!isOnButton(event)) {
+      event.preventDefault();
+    }
+  });
   for (const type of ['contextmenu', 'selectstart', 'dragstart']) {
-    stage.addEventListener(type, (event) => event.preventDefault());
+    window.addEventListener(type, (event) => event.preventDefault());
   }
 }
 
-/** The space bar pours, unless a button has the focus: then it presses the button. */
+/** The space bar does what a press does, unless a button has the focus: then it presses the button. */
 function listenToSpaceBar(game: Game): void {
   window.addEventListener('keydown', (event) => {
     if (event.code !== 'Space' || isOnButton(event)) {
@@ -65,11 +77,13 @@ function listenToSpaceBar(game: Game): void {
 
 function listenToMute(page: Page, sound: Sound): void {
   let muted = false;
-  page.mute.addEventListener('click', () => {
+  page.mute.addEventListener('click', (event) => {
     muted = !muted;
-    page.mute.textContent = muted ? 'Unmute sound' : 'Mute sound';
+    page.showMuted(muted);
     sound.setMuted(muted);
-    page.focusStage();
+    if (event.detail > 0) {
+      page.mute.blur(); // Clicked, not pressed with a key: the space bar is for pouring again.
+    }
   });
 }
 
@@ -79,10 +93,9 @@ export function startApp({ sound, random }: AppOptions): void {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const game = new Game({ page, picture, sound, random, isCalm: () => reducedMotion.matches });
 
-  listenToStage(page.stage, game, sound);
+  listenToPresses(page, game, sound);
   listenToSpaceBar(game);
   listenToMute(page, sound);
-  page.go.addEventListener('click', () => game.next());
   window.addEventListener('blur', () => game.release());
   document.addEventListener('visibilitychange', () => game.release());
   new ResizeObserver(() => picture.layout()).observe(page.stage);

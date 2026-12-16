@@ -1,14 +1,21 @@
 import { expect } from '@playwright/test';
 import type { CDPSession, Locator, Page } from '@playwright/test';
+import { must } from '../../../src/must.ts';
 import type { JellybeansReport } from '../../../src/report.ts';
 
-/** The smallest phone the page is made for. */
-const SMALL = { width: 360, height: 600 };
+/** The screens the page is laid out for, besides the project's own: phones both ways up, and small windows. */
+const SCREENS = [
+  { width: 360, height: 600 },
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+  { width: 700, height: 750 },
+  { width: 800, height: 500 },
+  { width: 1200, height: 700 },
+];
 
-/** The game: the words above the jar, the jar itself, and the words and the button below it. */
+/** The game: the words above the jar, the jar itself, and the words below it. */
 export class GamePage {
   readonly page: Page;
-  /** Where to press and hold. */
   readonly jar: Locator;
   readonly round: Locator;
   readonly best: Locator;
@@ -16,14 +23,13 @@ export class GamePage {
   /** "Pour 47 jellybeans". */
   readonly ask: Locator;
   readonly clock: Locator;
-  /** The number that counts up, its bar, and the target's mark on it. */
+  /** The number that counts up, and "Target 47" under it. */
   readonly number: Locator;
-  readonly bar: Locator;
-  readonly mark: Locator;
+  readonly goal: Locator;
   readonly message: Locator;
-  readonly detail: Locator;
-  /** Count them, Next round, or See your total. */
-  readonly go: Locator;
+  readonly score: Locator;
+  /** "Tap for the next jar". */
+  readonly hint: Locator;
   /** The total, at the end of a game. */
   readonly card: Locator;
   readonly again: Locator;
@@ -40,11 +46,10 @@ export class GamePage {
     this.ask = page.locator('#ask');
     this.clock = page.locator('#clock');
     this.number = page.locator('#num');
-    this.bar = page.locator('#track');
-    this.mark = page.locator('#markt');
+    this.goal = page.locator('#goal');
     this.message = page.locator('#msg');
-    this.detail = page.locator('#sub');
-    this.go = page.locator('#go');
+    this.score = page.locator('#score');
+    this.hint = page.locator('#hint');
     this.card = page.locator('#card');
     this.again = page.getByRole('button', { name: 'Play again' });
   }
@@ -52,7 +57,7 @@ export class GamePage {
   /** The script has run, and the first jar waits with its clock stopped. */
   async waitForLoad(): Promise<void> {
     await this.page.waitForFunction(() => typeof window.jellybeansReport === 'function');
-    expect(await this.report()).toMatchObject({ state: 'pour', round: 1, inJar: 0, timeLeft: 8 });
+    expect(await this.report()).toMatchObject({ state: 'pour', round: 1, inJar: 0, timeLeft: 6 });
     await expect(this.message).toHaveText('Hold to pour');
   }
 
@@ -62,9 +67,7 @@ export class GamePage {
 
   /** Press on the middle of the jar and keep holding: a finger on a phone, else the mouse. */
   async hold(): Promise<void> {
-    const box = await this.jar.boundingBox();
-    expect(box, 'the jar is on the screen').not.toBeNull();
-    const { x, y, width, height } = box ?? { x: 0, y: 0, width: 0, height: 0 };
+    const { x, y, width, height } = must(await this.jar.boundingBox());
     const point = { x: x + width / 2, y: y + height / 2 };
     if (this.#isTouch) {
       // Playwright itself can only tap.
@@ -87,6 +90,11 @@ export class GamePage {
     }
   }
 
+  async tap(): Promise<void> {
+    await this.hold();
+    await this.letGo();
+  }
+
   /** Hold until there are at least this many beans in the jar. */
   async pour(beans: number): Promise<void> {
     await this.hold();
@@ -94,21 +102,23 @@ export class GamePage {
     await this.letGo();
   }
 
-  /** Wait for the count to end. The number shown is the number of beans in the jar. */
+  /** Wait for the time to run out and the count to end. The number shown is the number of beans in the jar. */
   async expectCounted(): Promise<JellybeansReport> {
-    await expect.poll(async () => (await this.report()).state).toBe('result');
+    const longest = 120_000; // the last jar's clock alone is 13 s, and it runs slowly on a slow machine
+    await this.page.waitForFunction(() => window.jellybeansReport().state === 'result', null, {
+      timeout: longest,
+    });
     const report = await this.report();
     await expect(this.number).toHaveText(String(report.inJar));
-    await expect(this.detail).toHaveText(
-      `You poured ${report.inJar}. Round score ${report.score} out of 100`,
-    );
+    await expect(this.goal).toHaveText(`Target ${report.target}`);
+    await expect(this.score).toHaveText(`Score ${report.score}`);
     return report;
   }
 
-  /** On this screen and on a small phone: all the words and buttons can be seen, apart from each other. */
+  /** On every kind of screen: all the words and buttons can be seen, apart from each other. */
   async expectTidy(): Promise<void> {
-    const own = this.page.viewportSize() ?? SMALL;
-    for (const size of [own, SMALL]) {
+    const own = must(this.page.viewportSize());
+    for (const size of [own, ...SCREENS]) {
       await this.page.setViewportSize(size);
       // The picture has been laid out again for this size, and drawn.
       await expect.poll(() => this.#problems()).toEqual([]);
@@ -125,13 +135,13 @@ export class GamePage {
       ask: this.ask,
       clock: this.clock,
       number: this.number,
-      mark: this.mark,
+      goal: this.goal,
       card: this.card,
       message: this.message,
-      detail: this.detail,
-      go: this.go,
+      score: this.score,
+      hint: this.hint,
     };
-    const { width, height } = this.page.viewportSize() ?? SMALL;
+    const { width, height } = must(this.page.viewportSize());
     const problems: Array<string> = [];
     const boxes = [];
     for (const [name, part] of Object.entries(parts)) {

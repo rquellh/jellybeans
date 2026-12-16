@@ -3,8 +3,6 @@ import { must, find } from './must.ts';
 import type { Result } from './rules.ts';
 import { TIME } from './tuning.ts';
 
-/** Where the target's mark is on the count's bar, as a percentage. The same as `#mark` in index.html. */
-const MARK = 54;
 /** The clock turns red for this many seconds at the end. */
 const LOW_TIME = 3;
 
@@ -18,8 +16,6 @@ function setText(element: HTMLElement, text: string): void {
 export class Page {
   readonly stage = find('stage');
   readonly canvas = find<HTMLCanvasElement>('c');
-  /** Count them, Next round, or See your total. */
-  readonly go = find<HTMLButtonElement>('go');
   readonly mute = find<HTMLButtonElement>('mute');
 
   readonly #round = find('round');
@@ -30,19 +26,17 @@ export class Page {
   readonly #seconds = find('secs');
   readonly #tally = find('tally');
   readonly #number = find('num');
-  readonly #countBar = find('fill');
-  readonly #mark = find('markt');
+  readonly #goal = find('goal');
   readonly #card = find('card');
   readonly #message = find('msg');
-  readonly #detail = find('sub');
+  readonly #score = find('score');
+  readonly #hint = find('hint');
 
-  say(message: string, detail = ''): void {
+  /** The line under the jar. The score and the hint below it are only there with a result. */
+  say(message: string, score = '', hint = ''): void {
     setText(this.#message, message);
-    setText(this.#detail, detail);
-  }
-
-  focusStage(): void {
-    this.stage.focus({ preventScroll: true });
+    setText(this.#score, score);
+    setText(this.#hint, hint);
   }
 
   showRound(index: number, target: number, best: number): void {
@@ -53,10 +47,7 @@ export class Page {
     this.#tally.hidden = true;
     this.#card.hidden = true;
     this.#clock.hidden = false;
-    this.go.hidden = false;
-    this.go.disabled = true;
-    this.go.textContent = 'Count them';
-    this.say('Hold to pour', 'The clock starts with your first bean');
+    this.say('Hold to pour');
   }
 
   showClock(index: number, timeLeft: number): void {
@@ -73,16 +64,12 @@ export class Page {
     this.#tally.hidden = false;
     this.#number.className = '';
     this.#number.textContent = '0';
-    this.#countBar.style.width = '0';
-    this.#mark.textContent = `Target ${target}`;
-    this.go.disabled = true;
-    this.say('Counting');
+    this.#goal.textContent = `Target ${target}`;
   }
 
   showCount(shown: number, target: number): void {
     this.#number.textContent = String(shown);
     this.#number.className = shown > target ? 'over' : '';
-    this.#countBar.style.width = `${Math.min(100, (shown / target) * MARK)}%`;
   }
 
   /** `pop`: from 0 (its own size) to 1 (a tenth bigger). */
@@ -90,11 +77,13 @@ export class Page {
     this.#number.style.transform = `scale(${1 + 0.1 * pop})`;
   }
 
-  showResult(verdict: string, { poured, score }: Result, isLast: boolean): void {
+  showResult(verdict: string, score: number, isLast: boolean): void {
     this.#number.style.transform = '';
-    this.say(verdict, `You poured ${poured}. Round score ${score} out of 100`);
-    this.go.textContent = isLast ? 'See your total' : 'Next round';
-    this.go.disabled = false;
+    this.say(verdict, `Score ${score}`, isLast ? '' : 'Tap for the next jar');
+  }
+
+  showMuted(muted: boolean): void {
+    this.mute.ariaLabel = muted ? 'Unmute sound' : 'Mute sound'; // the styles pick the icon by it
   }
 
   /** The card at the end of a game. `best` is the best total, this one included. */
@@ -119,8 +108,6 @@ export class Page {
       <p>${isRecord ? 'That is your best total yet' : `Best total ${best}`}</p>
       <button id="again" type="button">Play again</button>`;
     this.#card.hidden = false;
-    this.go.hidden = true;
-    this.say('All three jars counted');
     this.#best.textContent = `Best ${best}`;
     find('again').addEventListener('click', onAgain);
   }

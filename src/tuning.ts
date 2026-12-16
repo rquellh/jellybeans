@@ -8,8 +8,8 @@ export type TargetRange = readonly [low: number, high: number];
 
 // ---------- the rounds ----------
 
-/** Seconds to fill each jar, counted from the first bean: enough to reach any target at the slowest flow. */
-export const TIME: PerJar<number> = [8, 11, 16];
+/** Seconds to fill each jar, counted from the first bean: enough to reach any target at the slowest flow, with 2 to spare. */
+export const TIME: PerJar<number> = [6, 9, 13];
 export const RANGES: PerJar<TargetRange> = [
   [35, 70],
   [120, 190],
@@ -19,7 +19,7 @@ export const RANGES: PerJar<TargetRange> = [
 // ---------- the pour ----------
 
 /** Beans a second at full pour. Each round varies it by up to 20%. */
-export const FLOW: PerJar<number> = [30, 40, 46];
+export const FLOW: PerJar<number> = [30, 40, 47];
 /** Seconds of holding before the pour reaches full speed. */
 export const RAMP = 1.5;
 /** A press shorter than this, in seconds, only drops its first 1 to 3 beans. */
