@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How many jellybeans</title>
+<meta name="claude:search" content="A quick estimating game set in a pink sweet shop. Hold to pour glossy jellybeans into a glass jar, stop when you think you have hit the target number before the clock runs out, then watch them get counted. Three rounds with three different jars, scored out of 300.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --pink:#f6b7cd; --ink:#4a1030; --counter:#7d1f4d; --over:#b00038; color-scheme:light; }
+* { box-sizing:border-box; margin:0; }
+html, body { height:100%; overflow:hidden; background:var(--pink); color:var(--ink);
+  font-family:Fredoka,"Arial Rounded MT Bold","Trebuchet MS",sans-serif; font-weight:500; font-size:16px; }
+body { position:relative; display:grid; grid-template-rows:auto 112px minmax(0,1fr) auto; }
+canvas { position:absolute; inset:0; width:100%; height:100%; }
+#top, #head, #foot, #stage { position:relative; }
+#top { display:flex; align-items:center; gap:14px; padding:6px 14px 0; font-size:15px; }
+#best { margin-left:auto; }
+button { font:inherit; font-weight:600; min-height:44px; min-width:44px; color:var(--ink); background:#fff;
+  border:3px solid var(--ink); border-radius:24px; padding:4px 18px; cursor:pointer; touch-action:manipulation; }
+button:hover:enabled { background:#ffe6ef; }
+button:active:enabled { transform:translateY(2px); }
+button:disabled { background:#dcaabf; color:#5d2c45; border-color:#a9688a; cursor:default; }
+button:focus-visible { outline:4px solid #fff; outline-offset:2px; box-shadow:0 0 0 9px var(--ink); }
+#mute { font-size:14px; padding:2px 14px; }
+#head { text-align:center; display:flex; flex-direction:column; justify-content:center; padding:0 14px; pointer-events:none; }
+h1 { font-size:34px; line-height:1.05; font-weight:600; }
+h1 b { font-size:54px; font-weight:700; }
+#num { font-size:84px; line-height:.86; font-weight:700; font-variant-numeric:tabular-nums; transform-origin:50% 80%; }
+#num.over { color:var(--over); }
+#track { position:relative; width:min(100%,320px); height:10px; margin:6px auto 20px; border-radius:5px; background:#fff; flex:none; }
+#fill { height:100%; width:0; border-radius:5px; background:var(--ink); }
+.over + #track #fill { background:var(--over); }
+#mark { position:absolute; left:54%; top:-5px; width:4px; height:20px; margin-left:-2px; border-radius:2px; background:var(--ink); box-shadow:0 0 0 2px #fff; }
+#mark span { position:absolute; top:20px; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:14px; line-height:17px; }
+#stage { min-height:0; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; cursor:pointer; outline:none; }
+#stage:focus-visible { box-shadow:inset 0 0 0 3px var(--ink); border-radius:12px; }
+#clock { display:flex; align-items:center; gap:10px; width:min(100%,320px); margin:8px auto 0; flex:none; }
+#clock i { flex:1; height:12px; border-radius:6px; background:#fff; overflow:hidden; }
+#clock i b { display:block; height:100%; border-radius:6px; background:var(--ink); }
+#secs { min-width:2.2em; text-align:right; font-size:22px; line-height:24px; font-weight:700; font-variant-numeric:tabular-nums; }
+#clock.low { color:var(--over); } #clock.low i b { background:var(--over); }
+#foot { display:flex; flex-direction:column; align-items:center; gap:2px; padding:4px 14px 14px; color:#fff; text-align:center; }
+#msg { font-size:22px; line-height:26px; min-height:26px; font-weight:600; }
+#sub { font-size:15px; line-height:20px; min-height:20px; }
+#go { margin-top:6px; min-width:190px; font-size:18px; min-height:48px; }
+#card { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(330px,calc(100% - 24px)); z-index:2;
+  background:#fff; border:3px solid var(--ink); border-radius:24px; padding:14px 18px 18px; text-align:center; cursor:default; }
+#card h2 { font-size:48px; line-height:1.05; font-weight:700; }
+#card table { width:100%; border-collapse:collapse; margin:8px 0; font-size:16px; font-variant-numeric:tabular-nums; }
+#card th { font-size:14px; font-weight:500; } #card td, #card th { padding:4px 2px; border-bottom:2px solid #f9d3e0; }
+#card button { margin-top:8px; min-width:170px; }
+[hidden] { display:none !important; }
+@media (max-height:640px) { body { grid-template-rows:auto 98px minmax(0,1fr) auto; } #num { font-size:68px; } #foot { padding-bottom:8px; } #go { margin-top:3px; min-height:44px; } }
+@media (min-width:900px) {
+  body { grid-template:auto minmax(0,1fr) auto 1fr / 420px minmax(0,1fr); }
+  #top { grid-area:1/1/2/2; padding:18px 10px 0 32px; } #head { grid-area:2/1/3/2; justify-content:flex-end; padding-left:32px; }
+  #foot { grid-area:3/1/4/2; color:var(--ink); padding:20px 14px 0 32px; } #stage { grid-area:1/2/5/3; }
+  h1 { font-size:46px; } h1 b { font-size:104px; display:block; line-height:1; } #num { font-size:170px; } #msg { font-size:32px; line-height:38px; min-height:38px; } #sub { font-size:18px; line-height:24px; min-height:24px; }
+}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<div id="top"><span id="round"></span><span id="best"></span><button id="mute" type="button">Mute sound</button></div>
+<div id="head">
+  <h1 id="ask" aria-live="polite"></h1>
+  <div id="clock" aria-hidden="true"><i><b id="left"></b></i><span id="secs"></span></div>
+  <div id="tally" hidden aria-hidden="true"><div id="num">0</div><div id="track"><div id="fill"></div><div id="mark"><span id="markt"></span></div></div></div>
+</div>
+<main id="stage" tabindex="0" role="application" aria-label="Jar. Press and hold, or hold the space bar, to pour jellybeans.">
+  <section id="card" hidden aria-live="polite"></section>
+</main>
+<div id="foot"><div aria-live="polite"><p id="msg"></p><p id="sub"></p></div><button id="go" type="button" disabled>Count them</button></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const canvas = $('c'), ctx = canvas.getContext('2d'), stage = $('stage'), go = $('go');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+// ---------- tuning ----------
+const WW = 360, WH = 408, BASE = 372;              // fixed world size, and where the counter top is
+const DT = 1 / 120, ITER = 6, GRAV = 1500, MAXN = 720;
+const RAMP = 1.5, TAP = 0.2;                       // seconds to full flow; a press shorter than TAP only drops its 1-3 beans
+const RANGES = [[35, 70], [120, 190], [260, 380]], RADII = [11, 8.2, 5.8], FLOW = [30, 40, 46];
+const TIME = [8, 11, 16];                          // seconds per jar, from the first bean; enough to reach any target at the slowest flow
+const FILL = 4.8;                                  // beans resting within this many radii of the rim count towards full
+const PACK = 0.74;                                 // share of jar area covered by collision circles, used to size the jar
+const COLS = ['#d3123a', '#ea2f86', '#62bd2e', '#7fe3c0', '#45aef0', '#8146bd', '#ffffff'];
+// Half-width by depth (0 rim, 1 base), and base corner radius, all relative to jar height.
+const SHAPES = [
+  { pts: [[0, .36], [1, .31]], corner: .07 },
+  { pts: [[0, .27], [.1, .265], [.3, .37], [.58, .415], [.82, .36], [1, .25]], corner: .06 },
+  { pts: [[0, .39], [.4, .335], [.75, .23], [1, .19]], corner: .05 }
+];
+
+// ---------- physics: position-based circles in a container given by half-width per depth ----------
+function shapeWidth(s, t) {
+  const p = s.pts; let k = 0; t = clamp(t, 0, 1);
+  while (k < p.length - 2 && t > p[k + 1][0]) k++;
+  const a = p[Math.max(0, k - 1)], b = p[k], c = p[k + 1], d = p[Math.min(p.length - 1, k + 2)], u = (t - b[0]) / (c[0] - b[0]);
+  const m1 = (c[1] - a[1]) / (c[0] - a[0]) * (c[0] - b[0]), m2 = (d[1] - b[1]) / (d[0] - b[0]) * (c[0] - b[0]), u2 = u * u, u3 = u2 * u;
+  let w = (2 * u3 - 3 * u2 + 1) * b[1] + (u3 - 2 * u2 + u) * m1 + (3 * u2 - 2 * u3) * c[1] + (u3 - u2) * m2;
+  const e = t - (1 - s.corner); if (e > 0) w -= s.corner - Math.sqrt(Math.max(0, s.corner ** 2 - e * e));
+  return w;
+}
+const shapeArea = s => { let a = 0; for (let i = 0; i < 200; i++) a += 2 * shapeWidth(s, (i + .5) / 200) / 200; return a; };
+function makeWorld(shape, H, r) {
+  const F = () => new Float32Array(MAXN), w = { shape, H, r, n: 0, x: F(), y: F(), px: F(), py: F(), vx: F(), vy: F(), a: F(), spin: F(),
+    sx: F(), sy: F(), still: F(), lean: new Uint8Array(MAXN), col: new Uint8Array(MAXN), zz: new Uint8Array(MAXN), hit: new Uint8Array(MAXN), awake: 0, idle: 0, mouth: -1e9, pipe: 0, pairs: new Int32Array(MAXN * 24) };
+  // wall[y] is the furthest a bean centre may sit from the axis: the profile offset inward by r. It also extends above the rim, so nothing can escape.
+  w.wall = new Float32Array(Math.ceil(H) + 2);
+  for (let y = 0; y < w.wall.length; y++) {
+    let m = 1e9;
+    for (let d = -r; d <= r; d += .25) if (y + d >= 0 && y + d <= H) m = Math.min(m, shapeWidth(shape, (y + d) / H) * H - Math.sqrt(r * r - d * d));
+    w.wall[y] = Math.max(1, m);
+  }
+  w.cell = 2.2 * r; w.gw = Math.ceil(2 * H / w.cell) + 2; w.gh = Math.ceil((H + 100) / w.cell) + 2;
+  w.heads = new Int32Array(w.gw * w.gh); w.next = new Int32Array(MAXN);
+  return w;
+}
+function addBean(w, x, y, vy) {
+  const i = w.n++; w.x[i] = x; w.y[i] = y; w.vx[i] = rnd(-45, 45); w.vy[i] = vy; w.a[i] = rnd(0, 6.28); w.spin[i] = rnd(-9, 9);
+  w.col[i] = Math.random() * COLS.length; w.zz[i] = w.hit[i] = w.still[i] = 0; w.idle = 0; w.awake++;
+}
+function wake(w, i) { if (w.zz[i]) { w.zz[i] = 0; w.still[i] = 0; w.awake++; w.sx[i] = w.x[i]; w.sy[i] = w.y[i]; } }
+function walls(w, i) {
+  const { r, H, wall } = w; let hit = 0;
+  if (w.y[i] < r && w.py[i] >= r) w.y[i] = r;                          // once in, a bean cannot climb back out over the rim
+  if (w.y[i] < w.mouth) w.x[i] = clamp(w.x[i], r - w.pipe, w.pipe - r); // still inside the hopper
+  if (w.y[i] > H - r) { w.y[i] = H - r; hit = 1; }
+  const y = clamp(w.y[i], 0, H), k = Math.min(wall.length - 2, y | 0), slope = w.y[i] > 0 ? wall[k + 1] - wall[k] : 0, lim = wall[k] + slope * (y - k), over = Math.abs(w.x[i]) - lim;
+  if (over > 0) {
+    const s = Math.sign(w.x[i]), q = over / (1 + slope * slope);      // push along the wall's normal
+    w.x[i] -= s * q; w.y[i] = Math.min(H - r, w.y[i] + slope * q); hit = 1;
+    const y2 = clamp(w.y[i], 0, H), k2 = Math.min(wall.length - 2, y2 | 0), l2 = wall[k2] + (wall[k2 + 1] - wall[k2]) * (y2 - k2);
+    w.x[i] = clamp(w.x[i], -l2, l2);                                  // hard limit, so no tunnelling
+  }
+  return hit;
+}
+function step(w, onLand) {
+  if (!w.awake) return;
+  const { x, y, px, py, vx, vy, zz, hit, r, n, pairs, heads, next, cell, gw, gh } = w, D = 2 * r, vmax = .85 * r / DT, reach = (D + .2 * r) ** 2;
+  heads.fill(-1);
+  for (let i = 0; i < n; i++) {
+    px[i] = x[i]; py[i] = y[i];
+    w.lean[i] = 0; if (!zz[i]) { vy[i] = Math.min(vmax, vy[i] + GRAV * DT); x[i] += vx[i] * DT; y[i] += vy[i] * DT; walls(w, i); }
+    const c = clamp((x[i] + w.H) / cell | 0, 0, gw - 1) + gw * clamp((y[i] + 100) / cell | 0, 0, gh - 1); next[i] = heads[c]; heads[c] = i;
+  }
+  let np = 0;
+  for (let i = 0; i < n; i++) if (!zz[i]) {
+    const cx = clamp((x[i] + w.H) / cell | 0, 0, gw - 1), cy = clamp((y[i] + 100) / cell | 0, 0, gh - 1);
+    for (let gy = Math.max(0, cy - 1); gy <= Math.min(gh - 1, cy + 1); gy++) for (let gx = Math.max(0, cx - 1); gx <= Math.min(gw - 1, cx + 1); gx++)
+      for (let j = heads[gx + gy * gw]; j >= 0; j = next[j]) if (j !== i && (zz[j] || j > i)) {
+        if (y[i] < w.mouth && y[j] < w.mouth) continue;                  // beans inside the hopper ignore each other, so the flow stays even
+        const dx = x[j] - x[i], dy = y[j] - y[i]; if (dx * dx + dy * dy < reach && np < pairs.length - 2) { pairs[np++] = i; pairs[np++] = j; }
+      }
+  }
+  for (let it = 0; it < ITER; it++) {
+    for (let p = 0; p < np; p += 2) {
+      const i = pairs[p], j = pairs[p + 1]; let dx = x[j] - x[i], dy = y[j] - y[i], d2 = dx * dx + dy * dy;
+      if (d2 >= D * D) continue;
+      if (d2 < 1e-4) { dx = .01 * (i & 1 ? 1 : -1); dy = .01; d2 = 2e-4; }
+      const d = Math.sqrt(d2), o = (D - d) / d, wi = zz[j] ? 1 : dy > 0 ? .7 : .3;   // the upper bean yields more, which keeps tall stacks stiff
+      x[i] -= dx * o * wi; y[i] -= dy * o * wi; if (!zz[j]) { x[j] += dx * o * (1 - wi); y[j] += dy * o * (1 - wi); }
+    }
+    for (let i = 0; i < n; i++) if (!zz[i] && walls(w, i)) { if (!hit[i]) { hit[i] = 1; onLand && onLand(); } }
+  }
+  for (let i = 0; i < n; i++) if (!zz[i]) {                                          // velocities from positions, never gaining much speed
+    const was = Math.hypot(vx[i], vy[i]); let nx = (x[i] - px[i]) / DT, ny = (y[i] - py[i]) / DT; const now = Math.hypot(nx, ny), f = now > was + 40 ? (was + 40) / now : 1;
+    w.a[i] += (hit[i] ? nx / r * .6 : w.spin[i]) * DT;
+    if (y[i] > w.H - r - .1) { nx *= .94; w.a[i] += .12 * Math.sin(2 * (w.a[i] - Math.PI / 2)); }
+    vx[i] = nx * f; vy[i] = ny * f; if (Math.abs(x[i]) > w.wall[clamp(y[i], 0, w.H) | 0] - .5 * r && y[i] < w.H - 2 * r) w.a[i] += .1 * Math.sin(2 * w.a[i]);
+  }
+  for (let i = 0; i < n; i++) if (!zz[i] && y[i] < w.H - 2 * r && Math.abs(x[i]) > w.wall[clamp(y[i], 0, w.H) | 0] - .5 * r) w.lean[i] = 1;   // beside a wall
+  for (let p = 0; p < np; p += 2) {                                                  // contact: damping, bounce, roll, waking
+    const i = pairs[p], j = pairs[p + 1], dx = x[j] - x[i], dy = y[j] - y[i], d = Math.hypot(dx, dy) || 1; if (d > D * 1.02) continue;
+    if (x[i] * dx < 0 && Math.abs(dx) > .8 * r) w.lean[i] |= 2; if (x[j] * -dx < 0 && Math.abs(dx) > .8 * r) w.lean[j] |= 2;
+    const rx = vx[i] - vx[j], ry = vy[i] - vy[j], first = !hit[i] || !hit[j];
+    if (first) {
+      const s = !hit[i] ? -1 : 1, k = s < 0 ? i : j; onLand && onLand(); hit[i] = hit[j] = 1;
+      vx[k] += s * dx / d * 70 + rnd(-30, 30); vy[k] += s * dy / d * 70;             // a small hop on first landing
+      if (zz[j]) wake(w, j); vy[j] += 25;
+    } else {
+      const q = zz[j] ? .05 : .04; vx[i] -= rx * q; vy[i] -= ry * q; if (!zz[j]) { vx[j] += rx * q; vy[j] += ry * q; }
+    }
+    const phi = Math.atan2(dy, dx); w.a[i] += .05 * Math.sin(2 * (w.a[i] - phi)); if (!zz[j]) w.a[j] += .05 * Math.sin(2 * (w.a[j] - phi));  // long axis turns away from the contact
+    if (zz[j] && y[j] < y[i] && Math.hypot(x[i] - w.sx[i], y[i] - w.sy[i]) > .3 * r && w.still[i] === 0 && hit[i] === 2) wake(w, j);       // support moved away
+  }
+  w.idle += DT; let awake = 0;
+  for (let i = 0; i < n; i++) if (!zz[i]) {
+    const sp = Math.hypot(x[i] - px[i], y[i] - py[i]) / DT;
+    const tower = w.lean[i] === 1 && w.idle < 1.1; if (tower && hit[i]) vx[i] -= Math.sign(x[i]) * 9;   // beans stacked up a wall with nothing beside them topple inward
+    w.still[i] = hit[i] && sp < 14 && !tower ? w.still[i] + 1 : 0;
+    if (w.still[i] > 16 || w.idle > 1.9) { zz[i] = 1; hit[i] = 2; vx[i] = vy[i] = 0; } else awake++;
+  }
+  w.awake = awake;
+}
+
+// ---------- sound ----------
+let ac = null, out = null, muted = false, lastClick = 0;
+function audio() {
+  try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = muted ? 0 : .5; out.connect(ac.destination); } if (ac.state !== 'running') ac.resume().catch(() => {}); } catch (e) { ac = null; }
+}
+function note(f, len, vol, type = 'sine', when = 0, drop = 1) {
+  if (!ac || muted || ac.state !== 'running') return;
+  const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (drop !== 1) o.frequency.exponentialRampToValueAtTime(f * drop, t + len);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .003); g.gain.exponentialRampToValueAtTime(.0005, t + len); o.connect(g).connect(out); o.start(t); o.stop(t + len + .02);
+}
+function land() {
+  const t = performance.now(); if (t - lastClick < 24) return; lastClick = t;
+  note(rnd(1300, 2900) * (8 / game.jar.r) ** .4, rnd(.025, .05), rnd(.1, .26), 'triangle', 0, .55);
+}
+function chime(score) {
+  const notes = [392, 494, 587, 784, 988, 1175], k = score >= 98 ? 6 : score >= 85 ? 5 : score >= 60 ? 4 : score >= 30 ? 3 : 2;
+  for (let i = 0; i < k; i++) { note(notes[i], .9, .24, 'sine', i * .085); note(notes[i] * 2, .5, .07, 'sine', i * .085); }
+}
+
+// ---------- game ----------
+let game = null, view = { s: 1, ox: 0, oy: 0, dpr: 1, w: 0, h: 0 }, sprites = null, best = 0, rev = null;
+let holding = false, held = 0, burst = 0, burstT = 0, acc = 0, shake = 0;
+try { best = +localStorage.getItem('how-many-jellybeans-best') || 0; } catch (e) {}
+const pickTarget = ([a, b]) => { let t; do t = Math.floor(rnd(a, b + 1)); while (t % 5 === 0); return t; };
+const setMsg = (m, s = '') => { if ($('msg').textContent !== m) $('msg').textContent = m; if ($('sub').textContent !== s) $('sub').textContent = s; };
+function newGame() {
+  game = { round: -1, shapes: [...SHAPES].sort(() => Math.random() - .5), targets: RANGES.map(pickTarget), results: [] };
+  $('card').hidden = true; nextRound();
+}
+function nextRound() {
+  const g = game, k = ++g.round, T = g.target = g.targets[k], shape = g.shapes[k];
+  const holds = T * rnd(1.4, Math.min(1.8, 620 / T));               // varies, so "fill to the same height" is not a strategy
+  let r = RADII[k], H = Math.sqrt(holds * Math.PI * r * r / PACK / shapeArea(shape)), wide = 2 * H * Math.max(...shape.pts.map(p => p[1]));
+  const fit = Math.min(1, 312 / H, (WW - 34) / wide); r *= fit; H *= fit; wide *= fit;
+  g.jar = makeWorld(shape, H, r); g.flow = FLOW[k] * rnd(.8, 1.2); g.full = false; g.state = 'pour'; g.lane = g.jam = g.shakes = g.tidy = 0;
+  g.jx = WW / 2; g.time = TIME[k]; g.ticking = false; showClock();
+  g.pipe = Math.min(Math.max(15, 3.4 * r), g.jar.wall[0] - 2); g.mouth = -(12 + r * .8); g.jar.pipe = g.pipe; g.jar.mouth = g.mouth;
+  rev = null; stopPour(true); sprites = null; held = acc = 0;
+  $('round').textContent = `Round ${k + 1} of 3`; $('best').textContent = best ? `Best ${best}` : '';
+  $('ask').innerHTML = `Pour <b>${T}</b> jellybeans`; $('ask').hidden = false; $('tally').hidden = true;
+  $('clock').hidden = false; go.hidden = false; go.textContent = 'Count them'; go.disabled = true; setMsg('Hold to pour', 'The clock starts with your first bean'); layout();
+}
+function showClock() {
+  const g = game, t = Math.max(0, g.time); $('left').style.width = t / TIME[g.round] * 100 + '%';
+  const s = t.toFixed(1); if ($('secs').textContent !== s) $('secs').textContent = s; $('clock').className = t <= 3 ? 'low' : '';
+}
+function runClock(dt) {
+  const g = game; if (!g.ticking || g.time <= 0) return;
+  const was = Math.ceil(g.time); g.time -= dt; showClock();
+  if (g.time <= 0) { stopPour(true); setMsg('Time is up'); note(330, .35, .3, 'triangle', 0, .6); }
+  else if (Math.ceil(g.time) < was && g.time <= 3) note(880, .08, .25);
+}
+function startPour() {
+  audio(); if (holding || !game || game.state !== 'pour' || game.time <= 0) return;
+  if (game.full) { return; }
+  if (!game.ticking) { game.ticking = true; setMsg('Hold to pour', 'Tap for just a few'); }
+  holding = true; held = 0; acc = 0; burst = 1 + Math.floor(Math.random() * 3); burstT = 0; go.disabled = true;
+}
+function stopPour(drop) { holding = false; held = 0; if (drop) burst = 0; }
+function emit() {
+  const g = game, r = g.jar.r, half = g.pipe - r - 1; if (g.jar.n >= MAXN) { g.full = true; return; }
+  g.lane = (g.lane + 1) % 3; addBean(g.jar, (g.lane - 1) * half * .92 + rnd(-.08, .08) * half, g.mouth - 1.6 * r, 340);
+}
+function knock(J) { for (let i = 0; i < J.n; i++) if (J.y[i] < J.H * .5) { wake(J, i); J.vx[i] += Math.sign(J.x[i]) * rnd(40, 130); } J.idle = 0; }
+const proud = w => { for (let i = 0; i < w.n; i++) if (w.y[i] < 0) return true; return false; };       // any bean resting above the rim?
+function hopIn(w, place) {                                                // a bean left sitting on the heap above the rim hops over to the deepest hollow
+  const R = w.r, m = w.wall[0], N = Math.max(2, Math.floor(m / R)), top = new Float32Array(N).fill(w.H);
+  for (let i = 0; i < w.n; i++) for (let k = 0; k < N; k++) if (Math.abs(w.x[i] - (-m + 2 * m * k / (N - 1))) < 1.6 * R) top[k] = Math.min(top[k], w.y[i]);
+  for (let i = 0; i < w.n; i++) if (w.y[i] < 0) {
+    const k = top.indexOf(Math.max(...top)), tx = -m + 2 * m * k / (N - 1); top[k] -= 2 * R; wake(w, i); w.y[i] -= .3 * R; w.vy[i] = -260; w.vx[i] = (tx - w.x[i]) / .37;
+    if (place) { w.x[i] = tx; w.y[i] = top[k] - .1 * R; w.vx[i] = w.vy[i] = 0; }   // hopping failed three times: set it down in the hollow
+  }
+  w.idle = 0;
+}
+function simStep() {
+  const g = game, J = g.jar;
+  if (g.state === 'pour') {
+    let jam = false;
+    if (!g.full && J.n) {                                             // a bean near the rim pauses the flow until the heap levels out; the jar is full once it cannot
+      let high = 0;
+      for (let i = 0; i < J.n; i++) if (J.hit[i] && J.y[i] < FILL * J.r) { if (J.zz[i]) high++; if (J.y[i] < 3.2 * J.r && Math.hypot(J.vx[i], J.vy[i]) < (J.y[i] > g.mouth ? 120 : 60)) jam = true; }
+      g.jam = jam ? g.jam + DT : 0;
+      if (g.jam > .25 && g.shakes < 7) {                // knock the jar so the heap spreads into the empty shoulders
+        g.jam = 0; g.shakes++; knock(J);
+      }
+      if (g.jam > .5 || high >= .6 * J.wall[0] / J.r + 1) { g.full = true; stopPour(true); setMsg('The jar is full'); }
+    }
+    if (!g.full && !jam && burst > 0 && (burstT -= DT) <= 0) { emit(); burst--; burstT = .06; }
+    if (!g.full && !jam && holding) {
+      held += DT; const u = clamp((held - TAP) / RAMP, 0, 1);
+      if (held > TAP) { acc += DT * g.flow * (.12 + .88 * u * u * (3 - 2 * u)); while (acc >= 1 && !g.full) { acc--; emit(); } }
+    }
+  }
+  step(J, land);
+  if (g.full && g.state === 'pour' && !J.awake && g.tidy < 12 && proud(J)) { hopIn(J, ++g.tidy > 3); }
+}
+function startCount() {
+  const g = game, J = g.jar, n = J.n; if (g.state !== 'pour' || !n || J.awake || holding || burst) return;
+  g.state = 'count'; audio();
+  const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => J.y[b] - J.y[a]), at = new Float32Array(n), when = new Float32Array(n).fill(1e9);
+  const calm = reduced.matches, tail = calm ? 0 : Math.min(6, n - 1), m = n - tail, D = calm ? 1.2 : 1.3 + 1 * Math.min(1, n / 350);
+  // Most beans follow a slow-fast-slow curve over D seconds; the last six are called out one at a time.
+  const cum = [0]; for (let i = 1; i <= 500; i++) { const u = i / 500; cum.push(cum[i - 1] + (calm ? 1 : .12 + Math.sin(Math.PI * Math.pow(u, .85)) ** 1.5)); }
+  for (let i = 0, c = 0; i < m; i++) { while (cum[c] < (i + 1) / m * cum[500]) c++; at[i] = .25 + D * c / 500; }
+  for (let i = m, t = .25 + D; i < n; i++) at[i] = t += .085 + .043 * (i - m);
+  order.forEach((b, i) => when[b] = at[i]);
+  rev = { t: 0, n: 0, at, when, rank: new Int32Array(n), end: at[n - 1], calm, done: false, ghosts: [], tick: 0, pop: 0 };
+  order.forEach((b, i) => rev.rank[b] = i);
+  $('ask').hidden = $('clock').hidden = true; $('tally').hidden = false; $('num').className = ''; $('num').textContent = '0'; $('fill').style.width = '0'; $('markt').textContent = `Target ${g.target}`;
+  go.disabled = true; setMsg('Counting'); stage.focus({ preventScroll: true });
+}
+function reveal(dt) {
+  const g = game, n = g.jar.n, T = g.target; rev.t += dt; rev.pop = Math.max(0, rev.pop - dt * 7);
+  const was = rev.n; while (rev.n < n && rev.at[rev.n] <= rev.t) rev.n++;
+  if (rev.n !== was) {
+    const c = rev.n, over = c > T; $('num').textContent = c; $('num').className = over ? 'over' : ''; $('fill').style.width = Math.min(100, c / T * 54) + '%';
+    if (was <= T && over && !rev.calm) shake = 1;
+    const slow = n - c < 6; rev.pop = slow ? 1 : .35;
+    if (rev.t - rev.tick > .03) { rev.tick = rev.t; over ? note(Math.max(150, 420 - 260 * (c - T) / T), .07, .16, 'square', 0, .8) : note(300 * 2 ** (2 * c / T), slow ? .16 : .05, slow ? .3 : .16, 'triangle'); }
+  }
+  if (!rev.calm) $('num').style.transform = `scale(${1 + .1 * rev.pop})`;
+  if (!rev.done && rev.t > rev.end + (rev.calm ? .1 : .4)) finish();
+}
+function finish() {
+  const g = game, J = g.jar, n = J.n, T = g.target, off = n - T, score = Math.round(clamp(100 - 200 * Math.abs(off) / T, 0, 100));
+  rev.done = true; rev.doneAt = rev.t; $('num').style.transform = ''; g.state = 'result'; g.results.push({ T, n, score }); g.score = score;
+  if (off < 0) {                                                    // outlines of the missing beans, filling the lowest gaps first
+    const r = J.r; let row = 0;
+    for (let y = J.H - r; y > 0 && rev.ghosts.length < -off; y -= 1.8 * r, row++) for (let x = -J.H / 2 + (row & 1) * r; x < J.H / 2 && rev.ghosts.length < -off; x += 2.08 * r) {
+      if (Math.abs(x) > J.wall[y | 0]) continue; let free = true;
+      for (let i = 0; i < n && free; i++) free = Math.hypot(J.x[i] - x, J.y[i] - y) > 1.75 * r;
+      if (free) rev.ghosts.push([x, y, ((row * 7 + rev.ghosts.length * 3) % 5 - 2) * .22]);
+    }
+  }
+  const s = score === 100 && off === 0 ? 'Exactly right!' : off > 0 ? `${off} too many` : `${-off} missing`;
+  setMsg(s, `You poured ${n}. Round score ${score} out of 100`); chime(score);
+  go.textContent = g.round < 2 ? 'Next round' : 'See your total'; go.disabled = false;
+}
+function showTotal() {
+  const g = game, total = g.results.reduce((a, b) => a + b.score, 0), record = total > best; g.state = 'over';
+  if (record) { best = total; try { localStorage.setItem('how-many-jellybeans-best', best); } catch (e) {} }
+  $('card').innerHTML = `<p>Your total</p><h2>${total} / 300</h2><table><thead><tr><th scope="col">Target</th><th scope="col">Poured</th><th scope="col">Score</th></tr></thead><tbody>${g.results.map(q => `<tr><td>${q.T}</td><td>${q.n}</td><td>${q.score}</td></tr>`).join('')}</tbody></table><p>${record ? 'That is your best total yet' : `Best total ${best}`}</p><button id="again" type="button">Play again</button>`;
+  $('card').hidden = false; go.hidden = true; setMsg('All three jars counted'); $('best').textContent = `Best ${best}`;
+  $('again').onclick = () => { audio(); newGame(); stage.focus({ preventScroll: true }); }; chime(total / 3);
+}
+
+// ---------- drawing ----------
+function layout() {
+  const b = document.body.getBoundingClientRect(), s = stage.getBoundingClientRect(), dpr = Math.min(3, devicePixelRatio || 1);
+  if (canvas.width !== Math.round(b.width * dpr) || canvas.height !== Math.round(b.height * dpr)) { canvas.width = Math.round(b.width * dpr); canvas.height = Math.round(b.height * dpr); }
+  const k = Math.min(s.width / WW, s.height / WH); view = { s: k, dpr, w: b.width, h: b.height, ox: s.left + (s.width - WW * k) / 2, oy: s.bottom - WH * k, top: WH - s.height / k };
+  sprites = null;
+}
+const mix = (hex, to, f) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.substr(i, 2), 16) * (1 - f) + to * f).toString(16).padStart(2, '0')).join('');
+function makeSprites(r) {
+  const k = view.s * view.dpr * 1.25, size = Math.ceil(r * 3 * k);
+  return [...COLS, '#4a1030', 'ghost'].map(col => {
+    const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); g.translate(size / 2, size / 2); g.scale(r * k, r * k); g.lineCap = 'round';
+    const bean = (w, style, ox = 0, oy = 0, len = .4) => { g.strokeStyle = style; g.lineWidth = w; g.beginPath(); g.moveTo(-len + ox, .07 + oy); g.quadraticCurveTo(ox, -.13 + oy, len + ox, .07 + oy); g.stroke(); };
+    if (col === 'ghost') { bean(1.62, '#4a1030'); g.globalCompositeOperation = 'destination-out'; bean(1.4, '#000'); return c; }
+    const white = col === '#ffffff'; bean(1.74, white ? '#c98aa6' : mix(col, 0, .32)); bean(1.56, white ? '#f3dbe5' : mix(col, 0, .1)); bean(1.2, col, 0, -.12); bean(.3, 'rgba(255,255,255,.8)', -.12, -.42, .26);
+    return c;
+  });
+}
+function drawBeans(w, cx, top) {
+  const K = view.s * view.dpr, ex = view.ox * view.dpr, ey = view.oy * view.dpr, sz = w.r * 3, isJar = w === game.jar, R = isJar ? rev : null;
+  for (let i = 0; i < w.n; i++) {
+    let a = w.a[i] % Math.PI, col = w.col[i], grow = 1, lift = 0; if (a > Math.PI / 2) a -= Math.PI; else if (a < -Math.PI / 2) a += Math.PI;
+    if (R) {
+      const age = R.t - R.when[i]; ctx.globalAlpha = age < 0 ? .3 : 1;
+      if (age >= 0 && R.rank[i] >= game.target) col = COLS.length;
+      if (!R.calm && age >= 0 && age < .28) { const u = age / .28; lift = Math.sin(Math.PI * u) * w.r * .9; grow = 1 + .35 * (1 - u); }
+      if (!R.calm && R.done && game.score >= 90) { const u = (R.t - R.doneAt - R.rank[i] / w.n * .5) / .4; if (u > 0 && u < 1) lift = Math.sin(Math.PI * u) * 9; }
+    }
+    const c = Math.cos(a) * K * grow, s = Math.sin(a) * K * grow;
+    ctx.setTransform(c, s, -s, c, ex + (cx + w.x[i]) * K, ey + (top + w.y[i] - lift) * K); ctx.drawImage(sprites[col], -sz / 2, -sz / 2, sz, sz);
+  }
+  if (R && R.done) R.ghosts.forEach(([x, y, a], i) => {
+    ctx.globalAlpha = .5 * (R.calm ? 1 : clamp((R.t - R.doneAt) * 3 - i / R.ghosts.length * 2, 0, 1)); const c = Math.cos(a) * K, s = Math.sin(a) * K;
+    ctx.setTransform(c, s, -s, c, ex + (cx + x) * K, ey + (top + y) * K); ctx.drawImage(sprites[COLS.length + 1], -sz / 2, -sz / 2, sz, sz);
+  });
+  ctx.globalAlpha = 1; base();
+}
+const base = () => { const k = view.s * view.dpr; ctx.setTransform(k, 0, 0, k, (view.ox + (shake > 0 ? Math.sin(shake * 40) * shake * 4 : 0)) * view.dpr, view.oy * view.dpr); };
+function outline(w, cx, top, close) {
+  const g = 2 + .16 * w.r, N = 60; ctx.beginPath();
+  for (let i = 0; i <= N; i++) { const t = 1 - (1 - i / N) ** 2; ctx.lineTo(cx - shapeWidth(w.shape, t) * w.H - g, top + t * (w.H + g)); }
+  for (let i = N; i >= 0; i--) { const t = 1 - (1 - i / N) ** 2; ctx.lineTo(cx + shapeWidth(w.shape, t) * w.H + g, top + t * (w.H + g)); } if (close) ctx.closePath();
+}
+function vessel(w, cx) {
+  const top = BASE - 2.5 - w.H; outline(w, cx, top, true); ctx.fillStyle = '#fbdde7'; ctx.fill(); drawBeans(w, cx, top);
+  outline(w, cx, top, false); ctx.lineJoin = ctx.lineCap = 'round'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = '#c0668c'; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = Math.max(3, w.H * .022); ctx.beginPath();       // highlight
+  for (let t = .12; t < .62; t += .02) ctx.lineTo(cx - shapeWidth(w.shape, t) * w.H * .86, top + t * w.H); ctx.stroke();
+  ctx.lineWidth = 6; ctx.strokeStyle = '#fff'; const q = shapeWidth(w.shape, 0) * w.H + 2; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx + s * q, top); ctx.lineTo(cx + s * (q + 3), top); ctx.stroke(); }
+}
+function draw() {
+  if (!sprites) sprites = makeSprites(game.jar.r);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#f6b7cd'; ctx.fillRect(0, 0, canvas.width, canvas.height); base();
+  const L = -view.ox / view.s - 20, W = view.w / view.s + 40, g = game, J = g.jar;
+  ctx.fillStyle = '#7d1f4d'; ctx.fillRect(L, BASE, W, 2000); ctx.fillStyle = '#a53a6c'; ctx.fillRect(L, BASE, W, 5);
+  vessel(J, g.jx);
+  const my = BASE - 2.5 - J.H + g.mouth, p = g.pipe + 2, jig = holding && !g.full && !reduced.matches ? Math.sin(performance.now() / 22) * .7 : 0, x = g.jx + jig;
+  const ty = Math.max(my - 66, view.top + 8), flare = 12;                                          // striped candy hopper
+  ctx.save(); ctx.beginPath(); ctx.moveTo(x - p, my); ctx.lineTo(x - p, my - 20); ctx.lineTo(x - p - flare, ty); ctx.lineTo(x + p + flare, ty); ctx.lineTo(x + p, my - 20); ctx.lineTo(x + p, my); ctx.clip();
+  ctx.fillStyle = '#fff'; ctx.fillRect(x - p - flare, ty, 2 * p + 2 * flare, my - ty); ctx.strokeStyle = '#ea5c98'; ctx.lineWidth = 8;
+  for (let y = my + 2 * p; y > ty - 10; y -= 20) { ctx.beginPath(); ctx.moveTo(x - p - 20, y); ctx.lineTo(x + p + 20, y - p); ctx.stroke(); }
+  ctx.restore(); ctx.fillStyle = '#4a1030'; ctx.beginPath(); ctx.roundRect(x - p - 4, my - 5, 2 * p + 8, 8, 4); ctx.roundRect(x - p - flare - 4, ty - 4, 2 * p + 2 * flare + 8, 8, 4); ctx.fill();
+}
+let last = 0, lag = 0;
+function frame(t) {
+  const dt = Math.min(.05, Math.max(0, (t - last) / 1000)); last = t; lag += dt; shake = Math.max(0, shake - dt * 4);
+  while (lag >= DT) { lag -= DT; simStep(); }
+  if (rev) reveal(dt);
+  if (game.state === 'pour') {
+    if (!game.full) runClock(dt);
+    const ready = game.jar.n && !game.jar.awake && !holding && !burst; go.disabled = !ready;
+    if (ready && (game.full || game.time <= 0)) startCount();   // out of time or out of room: count straight away
+  }
+  draw(); requestAnimationFrame(frame);
+}
+
+// ---------- input ----------
+stage.addEventListener('pointerdown', e => {
+  if (e.target.closest('button') || e.button) return; e.preventDefault(); stage.focus({ preventScroll: true });
+  try { stage.setPointerCapture(e.pointerId); } catch (x) {} startPour();
+});
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) stage.addEventListener(ev, () => { audio(); stopPour(); });
+for (const ev of ['contextmenu', 'selectstart', 'dragstart']) stage.addEventListener(ev, e => e.preventDefault());
+addEventListener('keydown', e => { if (e.code !== 'Space' || e.target.closest?.('button')) return; e.preventDefault(); if (!e.repeat) startPour(); });
+addEventListener('keyup', e => { if (e.code === 'Space') stopPour(); });
+addEventListener('blur', () => stopPour()); document.addEventListener('visibilitychange', () => stopPour());
+go.addEventListener('click', () => { audio(); if (game.state === 'pour') startCount(); else if (game.state === 'result') game.round < 2 ? nextRound() : showTotal(); stage.focus({ preventScroll: true }); });
+$('mute').addEventListener('click', () => { muted = !muted; $('mute').textContent = muted ? 'Unmute sound' : 'Mute sound'; if (out) out.gain.value = muted ? 0 : .5; stage.focus({ preventScroll: true }); });
+new ResizeObserver(layout).observe(stage); addEventListener('resize', layout);
+newGame(); requestAnimationFrame(t => { last = t; frame(t); });
+</script>
+</body>
+</html>
