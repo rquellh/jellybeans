@@ -9,6 +9,9 @@ import { makeSprites, SPRITE_SIZE } from './sprites.ts';
 import type { Sprites } from './sprites.ts';
 import { COUNTER, WORLD_HEIGHT, WORLD_WIDTH } from './tuning.ts';
 
+/** The parts of a count that show in the jar. */
+type Counted = Pick<Reveal, 'calm' | 'countedAt' | 'doneAt' | 'ghosts' | 'rank' | 'score' | 'time'>;
+
 /** What there is to draw. */
 export interface Scene {
   readonly round: Round;
@@ -40,6 +43,9 @@ const FLARE = 12;
 
 /** Seconds that a bean hops for when it is counted. */
 const HOP = 0.28;
+
+/** Where the jar's rim is. */
+const jarTopOf = (world: World): number => COUNTER - GLASS - world.height;
 
 export class Picture {
   readonly #canvas: HTMLCanvasElement;
@@ -79,23 +85,46 @@ export class Picture {
     this.#sprites = null;
   }
 
+  /** Draws only a counted jar on another canvas, at rest: its middle at `x`, standing on a counter. */
+  static drawStill(
+    canvas: HTMLCanvasElement,
+    { round, reveal }: { round: Round; reveal: Reveal },
+    { x, counter, scale }: { x: number; counter: number; scale: number },
+  ): void {
+    const picture = new Picture(canvas, canvas);
+    picture.#view = {
+      ...picture.#view,
+      left: x - MIDDLE * scale,
+      top: counter - COUNTER * scale,
+      scale,
+    };
+    const { countedAt, doneAt, ghosts, rank, score, time } = reveal;
+    const still = { calm: true, countedAt, doneAt, ghosts, rank, score, time };
+    picture.#useWorldUnits(0);
+    picture.#drawJar(round, still, 0);
+  }
+
   draw(scene: Scene): void {
     const ctx = this.#ctx;
-    const { world } = scene.round;
-    const jarTop = COUNTER - GLASS - world.height;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#f6b7cd';
     ctx.fillRect(0, 0, this.#canvas.width, this.#canvas.height);
     this.#useWorldUnits(scene.shake);
     this.#drawCounter();
+    this.#drawJar(scene.round, scene.reveal, scene.shake);
+    this.#drawHopper(scene, jarTopOf(scene.round.world));
+  }
 
+  /** The jar and the beans in it. */
+  #drawJar(round: Round, reveal: Counted | null, shake: number): void {
+    const { world } = round;
+    const jarTop = jarTopOf(world);
     this.#traceJar(world, jarTop, true);
-    ctx.fillStyle = '#fbdde7';
-    ctx.fill();
-    this.#drawBeans(scene, jarTop);
-    this.#useWorldUnits(scene.shake);
+    this.#ctx.fillStyle = '#fbdde7';
+    this.#ctx.fill();
+    this.#drawBeans(round, reveal, jarTop);
+    this.#useWorldUnits(shake);
     this.#drawGlass(world, jarTop);
-    this.#drawHopper(scene, jarTop);
   }
 
   #useWorldUnits(shake: number): void {
@@ -172,7 +201,7 @@ export class Picture {
     }
   }
 
-  #drawBeans({ round, reveal }: Scene, jarTop: number): void {
+  #drawBeans(round: Round, reveal: Counted | null, jarTop: number): void {
     const { world, target } = round;
     const ctx = this.#ctx;
     this.#sprites ??= makeSprites(world.radius * (this.#view.scale * this.#view.density * 1.25));
@@ -220,7 +249,7 @@ export class Picture {
   }
 
   /** The outlines of the missing beans, which appear one after another. */
-  #drawGhosts(reveal: Reveal, sprite: HTMLCanvasElement, jarTop: number, radius: number): void {
+  #drawGhosts(reveal: Counted, sprite: HTMLCanvasElement, jarTop: number, radius: number): void {
     const { ghosts, doneAt } = reveal;
     if (doneAt === null) {
       return;

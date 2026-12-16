@@ -14,7 +14,10 @@ tuning, and `README.md` is for players.
 - `src/physics.ts`: the beans, as circles in typed arrays. `src/round.ts`: one jar's pour, clock and filling up.
   `src/reveal.ts`: the count and the outlines of missing beans. None of these touch the page
 - `src/game.ts`: ties a game of three rounds together. `src/page.ts`: the words and buttons. `src/draw.ts` and
-  `src/sprites.ts`: the canvas. `src/sound.ts`: Web Audio. `src/storage.ts`: the best total
+  `src/sprites.ts`: the canvas. `src/sound.ts`: Web Audio. `src/storage.ts`: the best total.
+  `src/card.ts`: the picture of a finished game.
+  `src/share.ts`: its text, and the share sheet or copying
+- `public/share.jpg`: the picture a link to the game shows on social media, 1200x630
 - `src/report.ts`: `window.jellybeansReport()`, read-only, for the browser tests
 - `src/math.ts`, `src/must.ts`: small helpers
 
@@ -23,7 +26,7 @@ tuning, and `README.md` is for players.
 - The player judges by eye alone: no reference dish or picture to compare with, and no live count while pouring.
 - There is always a timer. It starts with the first bean, not when the jar appears. Every target can be reached with 2
   seconds to spare at the slowest flow.
-- Few words and no buttons but the sound icon and Play again. "Hold to pour" is the only instruction while pouring.
+- Few words and no buttons but the sound icon, and Share and Play again on the total. "Hold to pour" is the only instruction while pouring.
 - The count starts by itself, when the time is up or the jar is full and the beans are at rest. The target stays visible.
 - A press anywhere, or Space, pours and goes on from a result. The press that deals the next jar never pours into it, and
   presses in the first half second of a result are ignored. The total appears by itself.

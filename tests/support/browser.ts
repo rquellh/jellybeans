@@ -90,6 +90,7 @@ function fakeContext(this: HTMLCanvasElement) {
     fill: nothing,
     stroke: nothing,
     fillRect: nothing,
+    fillText: nothing,
     drawImage: nothing,
   };
 }
@@ -97,6 +98,9 @@ function fakeContext(this: HTMLCanvasElement) {
 /** What jsdom does not do: draw on a canvas, lay out the page, and capture a pointer. Once a file. */
 export function fillGaps(): void {
   fill(HTMLCanvasElement.prototype, 'getContext', fakeContext);
+  fill(HTMLCanvasElement.prototype, 'toBlob', (use: BlobCallback, type: string) =>
+    use(new Blob(['a picture'], { type })),
+  );
   fill(Element.prototype, 'getBoundingClientRect', () => new DOMRect(0, 0, 390, 600));
   fill(Element.prototype, 'setPointerCapture', () => {});
 }

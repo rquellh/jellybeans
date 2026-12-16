@@ -1,10 +1,19 @@
 /** The words, numbers and buttons around the jar. */
 import { must, find } from './must.ts';
 import type { Result } from './rules.ts';
+import { share } from './share.ts';
+import type { Shareable, Shared } from './share.ts';
 import { TIME } from './tuning.ts';
 
 /** The clock turns red for this many seconds at the end. */
 const LOW_TIME = 3;
+
+/** What the Share button says afterwards. */
+const SHARE_LABELS: Record<Shared, string> = {
+  shared: 'Share',
+  copied: 'Copied',
+  failed: 'Could not copy',
+};
 
 /** Sets the text only if it changed, so that screen readers are not told the same thing again. */
 function setText(element: HTMLElement, text: string): void {
@@ -90,6 +99,7 @@ export class Page {
   showTotal(
     results: ReadonlyArray<Result>,
     { total, best, isRecord }: { total: number; best: number; isRecord: boolean },
+    shareable: Promise<Shareable>,
     onAgain: () => void,
   ): void {
     const rows = results.map(
@@ -106,9 +116,18 @@ export class Page {
         <tbody>${rows.join('')}</tbody>
       </table>
       <p>${isRecord ? 'That is your best total yet' : `Best total ${best}`}</p>
-      <button id="again" type="button">Play again</button>`;
+      <div id="actions">
+        <button id="share" type="button">Share</button>
+        <button id="again" type="button">Play again</button>
+      </div>`;
     this.#card.hidden = false;
     this.#best.textContent = `Best ${best}`;
     find('again').addEventListener('click', onAgain);
+    const shareButton = find('share');
+    const onShared = (shared: Shared): void => setText(shareButton, SHARE_LABELS[shared]);
+    shareButton.addEventListener(
+      'click',
+      () => void shareable.then(share).then(onShared, () => onShared('failed')),
+    );
   }
 }

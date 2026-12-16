@@ -1,4 +1,6 @@
 /** A game of three jars: deals them, runs the pour and the count, and keeps the scores. */
+import { drawCard } from './card.ts';
+import type { CountedJar } from './card.ts';
 import type { Picture, Scene } from './draw.ts';
 import type { Random } from './math.ts';
 import { must } from './must.ts';
@@ -8,6 +10,7 @@ import { Round } from './round.ts';
 import type { RoundEvents } from './round.ts';
 import { pickTarget, scoreOf, totalOf, verdict } from './rules.ts';
 import type { Result } from './rules.ts';
+import { ADDRESS, makeShareable } from './share.ts';
 import type { Sound } from './sound.ts';
 import { loadBest, saveBest } from './storage.ts';
 import { RANGES, SHAPES, STEP } from './tuning.ts';
@@ -48,6 +51,9 @@ export class Game implements Scene {
   shake = 0;
   /** The jars counted so far in this game. */
   results: Array<Result> = [];
+
+  /** The same jars with their beans, for the picture to share. */
+  #counted: Array<CountedJar> = [];
 
   readonly #page: Page;
   readonly #picture: Picture;
@@ -103,6 +109,7 @@ export class Game implements Scene {
   #playAgain(): void {
     this.#sound.unlock();
     this.results = [];
+    this.#counted = [];
     this.#deal = deal(this.#random);
     this.round = this.#startRound(0);
   }
@@ -200,6 +207,7 @@ export class Game implements Scene {
     const score = scoreOf(poured, target);
     round.state = 'result';
     this.results.push({ target, poured, score });
+    this.#counted.push({ round, reveal });
     reveal.finish(score, findGaps(world, target - poured));
     this.#page.showResult(verdict(poured, target), score, round.index === ROUNDS - 1);
     this.#sound.chime(score);
@@ -213,7 +221,8 @@ export class Game implements Scene {
       this.#best = total;
       saveBest(total);
     }
-    this.#page.showTotal(this.results, { total, best: this.#best, isRecord }, () =>
+    const shareable = makeShareable(this.results, drawCard(this.#counted, ADDRESS));
+    this.#page.showTotal(this.results, { total, best: this.#best, isRecord }, shareable, () =>
       this.#playAgain(),
     );
     this.#sound.chime(total / ROUNDS);
