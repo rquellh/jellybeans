@@ -15,7 +15,8 @@ tuning, and `README.md` is for players.
   `src/reveal.ts`: the count and the outlines of missing beans. None of these touch the page
 - `src/game.ts`: ties a game of three rounds together. `src/page.ts`: the words and buttons. `src/draw.ts` and
   `src/sprites.ts`: the canvas. `src/sound.ts`: Web Audio. `src/storage.ts`: the best total.
-  `src/share.ts`: the text of a shared game, and the share sheet or copying
+  `src/card.ts`: the picture of a finished game.
+  `src/share.ts`: its text, and the share sheet or copying
 - `public/share.jpg`: the picture a link to the game shows on social media, 1200x630
 - `src/report.ts`: `window.jellybeansReport()`, read-only, for the browser tests
 - `src/math.ts`, `src/must.ts`: small helpers

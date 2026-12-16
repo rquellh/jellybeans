@@ -26,7 +26,29 @@ async function shareFromPhone() {
 /** The text on the page that the shared text has to agree with. */
 const total = () => screen.getByRole('heading', { name: /\/ 300$/ }).textContent;
 
-it('copies the result on a computer, and says so', async () => {
+it('copies the picture and the text on a computer, and says so', async () => {
+  const { user } = await playToTotal();
+  const copied = vi.fn<(parts: Record<string, Blob>) => void>();
+  vi.stubGlobal(
+    'ClipboardItem',
+    class {
+      constructor(parts: Record<string, Blob>) {
+        copied(parts);
+      }
+    },
+  );
+  const write = vi.spyOn(navigator.clipboard, 'write').mockResolvedValue();
+
+  await user.click(button('Share'));
+
+  expect(await screen.findByRole('button', { name: 'Copied' })).toBeVisible();
+  expect(write).toHaveBeenCalledOnce();
+  const parts = copied.mock.calls[0]?.[0];
+  expect(parts?.['image/png']?.size).toBeGreaterThan(0);
+  expect(parts?.['text/plain']?.size).toBeGreaterThan(0);
+});
+
+it('copies only the text if the browser cannot copy pictures', async () => {
   const { user } = await playToTotal();
 
   await user.click(button('Share'));
@@ -52,19 +74,30 @@ describe('on a phone', () => {
   beforeEach(() => {
     sheet.mockReset();
     Object.defineProperty(navigator, 'share', { value: sheet, configurable: true });
+    Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true });
   });
   afterEach(() => {
     Reflect.deleteProperty(navigator, 'share');
+    Reflect.deleteProperty(navigator, 'canShare');
   });
 
-  it('opens the share sheet with the result, and copies nothing', async () => {
+  it('opens the share sheet with the picture and the text, and copies nothing', async () => {
     sheet.mockResolvedValue();
     const copy = await shareFromPhone();
 
     expect(sheet).toHaveBeenCalledOnce();
     expect(sheet.mock.calls[0]?.[0].text).toContain(`How many jellybeans: ${total()}`);
+    expect(sheet.mock.calls[0]?.[0].files?.map((file) => file.name)).toEqual(['jellybeans.png']);
     expect(copy).not.toHaveBeenCalled();
     expect(button('Share')).toBeVisible();
+  });
+
+  it('shares only the text if the phone cannot share pictures', async () => {
+    Reflect.deleteProperty(navigator, 'canShare');
+    sheet.mockResolvedValue();
+    await shareFromPhone();
+
+    expect(sheet.mock.calls[0]?.[0]).toEqual({ text: expect.stringContaining('/ 300') });
   });
 
   it('leaves it there if the player closes the sheet', async () => {

@@ -65,15 +65,11 @@ There isn't much to learn. You can:
 - **Share your result.** Tap **Share** on the total. A phone lists your apps, and a computer copies the result for you to paste anywhere.
 - **Turn off the sound.** Tap the speaker at the top.
 
-A shared result has a row of beans for each jar:
+A shared result is a picture of your three jars, just as you poured them, with a short text and a link to the game.
 
-```
-How many jellybeans: 235 / 300
-🔴🔴🔴⚪⚪ 10 missing
-🟢🟢🟢🟢⚪ 18 too many
-🟣🟣🟣🟣🟣 11 missing
-https://rquellh.github.io/jellybeans/
-```
+<p align="center">
+  <img src="docs/images/card.jpg" alt="A shared result: 236 out of 300, above three glass jars of jellybeans on a counter. The first has 11 missing, the second 19 too many, and the third 12 missing." width="60%">
+</p>
 
 Your best total is kept in your browser.
 

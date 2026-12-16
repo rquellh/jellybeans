@@ -1,8 +1,8 @@
 /** The words, numbers and buttons around the jar. */
 import { must, find } from './must.ts';
 import type { Result } from './rules.ts';
-import { share, shareText } from './share.ts';
-import type { Shared } from './share.ts';
+import { share } from './share.ts';
+import type { Shareable, Shared } from './share.ts';
 import { TIME } from './tuning.ts';
 
 /** The clock turns red for this many seconds at the end. */
@@ -99,6 +99,7 @@ export class Page {
   showTotal(
     results: ReadonlyArray<Result>,
     { total, best, isRecord }: { total: number; best: number; isRecord: boolean },
+    shareable: Promise<Shareable>,
     onAgain: () => void,
   ): void {
     const rows = results.map(
@@ -124,6 +125,9 @@ export class Page {
     find('again').addEventListener('click', onAgain);
     const shareButton = find('share');
     const onShared = (shared: Shared): void => setText(shareButton, SHARE_LABELS[shared]);
-    shareButton.addEventListener('click', () => void share(shareText(results)).then(onShared));
+    shareButton.addEventListener(
+      'click',
+      () => void shareable.then(share).then(onShared, () => onShared('failed')),
+    );
   }
 }
