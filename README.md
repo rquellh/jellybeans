@@ -7,9 +7,10 @@ A quick guessing game: pour the number of jellybeans you're asked for, judging o
 ## How to play
 
 - Each game has three jars, with bigger numbers each time.
-- Hold anywhere on the jar (or hold Space) to pour. Tap for just a few beans.
-- The clock starts with your first bean. You get 8 seconds for the first jar, 11 for the second and 16 for the third.
-- Press **Count them** when you're happy. The count starts by itself if time runs out or the jar is full.
+- Hold anywhere (or hold Space) to pour. Tap for just a few beans.
+- The clock starts with your first bean. You get 6 seconds for the first jar, 9 for the second and 13 for the third.
+- Stop when you think you have enough. The beans are counted when the time is up, or sooner if the jar is full.
+- Tap anywhere (or press Space) for the next jar. Your total comes up after the third.
 - Each jar scores up to 100. Being 5% off scores 90, and being off by half scores 0.
 
 There is no count while you pour and nothing to compare with. You find out how close you were when the beans are counted.

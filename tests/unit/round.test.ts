@@ -5,7 +5,7 @@ import { must } from '../../src/must.ts';
 import type { World } from '../../src/physics.ts';
 import { findGaps } from '../../src/reveal.ts';
 import { Round } from '../../src/round.ts';
-import { RANGES, SHAPES, STEP } from '../../src/tuning.ts';
+import { RANGES, SHAPES, STEP, TIME } from '../../src/tuning.ts';
 import { seeded } from '../support/random.ts';
 
 const nothing = (): void => {};
@@ -72,15 +72,23 @@ describe.each(cases)('jar $shapeIndex in round $index, seed $seed', (jar) => {
     expect(Math.max(...beans.map((bean) => outside(world, bean)))).toBeLessThan(glass);
   });
 
-  it('holding on gets past the highest target before the time is up', () => {
-    const round = newRound();
+  it('at the slowest flow, the highest target is reached with 2 seconds left', () => {
+    // A round first draws the jar's room and then its flow: 0 gives the least of both.
+    const draws = [0, 0];
+    const after = seeded(seed);
+    const round = new Round(index, target, shape, {
+      random: () => draws.shift() ?? after(),
+      events,
+    });
     round.press();
-    while (!round.finished) {
+    while (round.world.count < target && !round.finished) {
       round.advance();
       round.tick(STEP);
     }
 
-    expect(round.world.count).toBeGreaterThan(target);
+    expect(round.world.count).toBe(target);
+    expect(round.timeLeft).toBeGreaterThanOrEqual(2);
+    expect(round.timeLeft).toBeLessThan(must(TIME[index]) / 2); // the flow was slow, and the clock ran
   });
 
   it('poured short: there is a free place for the outline of every missing bean', () => {

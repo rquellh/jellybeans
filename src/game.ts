@@ -14,6 +14,10 @@ import { RANGES, SHAPES, STEP } from './tuning.ts';
 import type { Shape } from './tuning.ts';
 
 const ROUNDS = RANGES.length;
+/** Presses are ignored for this many seconds after a result appears, so that nobody skips it by accident. */
+const RESULT_GUARD = 0.5;
+/** The last jar's result gives way to the total after this many seconds. */
+const TOTAL_DELAY = 1.8;
 
 /** The jars of one game, in the order they are played. */
 interface Deal {
@@ -101,40 +105,30 @@ export class Game implements Scene {
     this.results = [];
     this.#deal = deal(this.#random);
     this.round = this.#startRound(0);
-    this.#page.focusStage();
   }
 
-  /** The player pressed: start to pour. */
+  /** A new press: pour, or go on from a result. A press that deals the next jar does not pour into it. */
   press(): void {
     this.#sound.unlock();
-    const isFirst = !this.round.ticking;
-    if (!this.round.press()) {
-      return;
-    }
-    if (isFirst) {
-      this.#page.say('Hold to pour', 'Tap for just a few');
-    }
-    this.#page.go.disabled = true;
-  }
-
-  /** The player let go. */
-  release(): void {
-    this.round.release();
-  }
-
-  /** The button under the jar: Count them, Next round, or See your total. */
-  next(): void {
-    this.#sound.unlock();
     if (this.round.state === 'pour') {
-      this.#startCount();
-    } else if (this.round.state === 'result') {
+      this.round.press();
+    } else if (this.round.state === 'result' && this.#sinceResult() >= RESULT_GUARD) {
       if (this.round.index < ROUNDS - 1) {
         this.round = this.#startRound(this.round.index + 1);
       } else {
         this.#showTotal();
       }
     }
-    this.#page.focusStage();
+  }
+
+  /** Seconds since the jar's result appeared. */
+  #sinceResult(): number {
+    return this.reveal ? this.reveal.time - (this.reveal.doneAt ?? this.reveal.time) : 0;
+  }
+
+  /** The player let go. */
+  release(): void {
+    this.round.release();
   }
 
   /** Moves everything on and draws it. */
@@ -151,10 +145,16 @@ export class Game implements Scene {
     if (this.round.state === 'pour') {
       this.round.tick(seconds);
       this.#page.showClock(this.round.index, this.round.timeLeft);
-      this.#page.go.disabled = !this.round.ready;
       if (this.round.finished) {
         this.#startCount();
       }
+    }
+    if (
+      this.round.state === 'result' &&
+      this.round.index === ROUNDS - 1 &&
+      this.#sinceResult() >= TOTAL_DELAY
+    ) {
+      this.#showTotal();
     }
     this.#picture.draw(this);
   }
@@ -166,10 +166,8 @@ export class Game implements Scene {
       return;
     }
     round.state = 'count';
-    this.#sound.unlock();
     this.reveal = new Reveal(round.world, this.calm);
     this.#page.startTally(round.target);
-    this.#page.focusStage();
   }
 
   #advanceCount(reveal: Reveal, seconds: number): void {
@@ -199,12 +197,12 @@ export class Game implements Scene {
     const { round } = this;
     const { target, world } = round;
     const poured = world.count;
-    const result = { target, poured, score: scoreOf(poured, target) };
+    const score = scoreOf(poured, target);
     round.state = 'result';
-    this.results.push(result);
-    reveal.finish(result.score, findGaps(world, target - poured));
-    this.#page.showResult(verdict(poured, target), result, round.index === ROUNDS - 1);
-    this.#sound.chime(result.score);
+    this.results.push({ target, poured, score });
+    reveal.finish(score, findGaps(world, target - poured));
+    this.#page.showResult(verdict(poured, target), score, round.index === ROUNDS - 1);
+    this.#sound.chime(score);
   }
 
   #showTotal(): void {

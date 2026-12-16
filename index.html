@@ -19,7 +19,6 @@
       :root {
         --pink: #f6b7cd;
         --ink: #4a1030;
-        --counter: #7d1f4d;
         --over: #b00038;
         color-scheme: light;
       }
@@ -36,11 +35,18 @@
         font-family: Fredoka, 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif;
         font-weight: 500;
         font-size: 16px;
+        touch-action: none;
       }
+      /* A press anywhere plays, so nothing on the page can be selected, scrolled or held for a menu. */
       body {
         position: relative;
         display: grid;
-        grid-template-rows: auto 112px minmax(0, 1fr) auto;
+        grid-template-rows: auto 112px minmax(0, 1fr) 88px;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
       }
       canvas {
         position: absolute;
@@ -66,37 +72,39 @@
       }
       button {
         font: inherit;
-        font-weight: 600;
         min-height: 44px;
         min-width: 44px;
         color: var(--ink);
-        background: #fff;
-        border: 3px solid var(--ink);
+        background: none;
+        border: 0;
         border-radius: 24px;
-        padding: 4px 18px;
         cursor: pointer;
-        touch-action: manipulation;
-      }
-      button:hover:enabled {
-        background: #ffe6ef;
-      }
-      button:active:enabled {
-        transform: translateY(2px);
-      }
-      button:disabled {
-        background: #dcaabf;
-        color: #5d2c45;
-        border-color: #a9688a;
-        cursor: default;
       }
       button:focus-visible {
-        outline: 4px solid #fff;
+        outline: 3px solid var(--ink);
         outline-offset: 2px;
-        box-shadow: 0 0 0 9px var(--ink);
       }
+      /* The icon lines up with the edge of the page's text, not the space around it. */
       #mute {
-        font-size: 14px;
-        padding: 2px 14px;
+        display: grid;
+        place-items: center;
+        margin-right: -10px;
+      }
+      #mute svg {
+        width: 24px;
+        height: 24px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #mute .speaker {
+        fill: currentColor;
+      }
+      #mute[aria-label='Mute sound'] .off,
+      #mute[aria-label='Unmute sound'] .on {
+        display: none;
       }
       #head {
         text-align: center;
@@ -104,7 +112,6 @@
         flex-direction: column;
         justify-content: center;
         padding: 0 14px;
-        pointer-events: none;
       }
       h1 {
         font-size: 34px;
@@ -125,51 +132,14 @@
       #num.over {
         color: var(--over);
       }
-      #track {
-        position: relative;
-        width: min(100%, 320px);
-        height: 10px;
-        margin: 6px auto 20px;
-        border-radius: 5px;
-        background: #fff;
-        flex: none;
-      }
-      #fill {
-        height: 100%;
-        width: 0;
-        border-radius: 5px;
-        background: var(--ink);
-      }
-      .over + #track #fill {
-        background: var(--over);
-      }
-      #mark {
-        position: absolute;
-        left: 54%;
-        top: -5px;
-        width: 4px;
-        height: 20px;
-        margin-left: -2px;
-        border-radius: 2px;
-        background: var(--ink);
-        box-shadow: 0 0 0 2px #fff;
-      }
-      #mark span {
-        position: absolute;
-        top: 20px;
-        left: 50%;
-        transform: translateX(-50%);
-        white-space: nowrap;
-        font-size: 14px;
-        line-height: 17px;
+      #goal {
+        margin-top: 8px;
+        font-size: 20px;
+        line-height: 24px;
+        font-weight: 600;
       }
       #stage {
         min-height: 0;
-        touch-action: none;
-        user-select: none;
-        -webkit-user-select: none;
-        -webkit-touch-callout: none;
-        cursor: pointer;
         outline: none;
       }
       #stage:focus-visible {
@@ -215,27 +185,24 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 2px;
-        padding: 4px 14px 14px;
+        justify-content: center;
+        padding: 0 14px 8px;
         color: #fff;
         text-align: center;
       }
       #msg {
-        font-size: 22px;
-        line-height: 26px;
-        min-height: 26px;
+        font-size: 24px;
+        line-height: 28px;
         font-weight: 600;
       }
-      #sub {
-        font-size: 15px;
-        line-height: 20px;
-        min-height: 20px;
-      }
-      #go {
-        margin-top: 6px;
-        min-width: 190px;
+      #score {
         font-size: 18px;
-        min-height: 48px;
+        line-height: 24px;
+      }
+      #hint {
+        font-size: 15px;
+        line-height: 22px;
+        opacity: 0.85;
       }
       #card {
         position: absolute;
@@ -272,40 +239,39 @@
         padding: 4px 2px;
         border-bottom: 2px solid #f9d3e0;
       }
-      #card button {
+      #again {
         margin-top: 8px;
         min-width: 170px;
+        padding: 4px 18px;
+        font-weight: 600;
+        background: #fff;
+        border: 3px solid var(--ink);
+      }
+      #again:hover {
+        background: #ffe6ef;
+      }
+      #again:active {
+        transform: translateY(2px);
       }
       [hidden] {
         display: none !important;
       }
       @media (max-height: 640px) {
         body {
-          grid-template-rows: auto 98px minmax(0, 1fr) auto;
+          grid-template-rows: auto 98px minmax(0, 1fr) 80px;
         }
         #num {
           font-size: 68px;
         }
-        #foot {
-          padding-bottom: 8px;
-        }
-        #go {
-          margin-top: 3px;
-          min-height: 44px;
-        }
       }
-      /* On a very short screen, the total fits between the count and the message. */
-      @media (max-height: 540px) {
-        #card {
-          padding: 6px 18px 10px;
-        }
-        #card h2 {
-          font-size: 40px;
-        }
-      }
-      @media (min-width: 900px) {
+      /* Side by side: the words on the left, the jar on the right. */
+      @media (min-width: 900px), (min-width: 560px) and (min-aspect-ratio: 7/5) {
         body {
-          grid-template: auto minmax(0, 1fr) auto 1fr / 420px minmax(0, 1fr);
+          grid-template: auto minmax(min-content, 1fr) auto minmax(0, 1fr) / clamp(
+              260px,
+              38%,
+              420px
+            ) minmax(0, 1fr);
         }
         #top {
           grid-area: 1/1/2/2;
@@ -316,8 +282,11 @@
           justify-content: flex-end;
           padding-left: 32px;
         }
+        /* As tall as a whole result, so that the words above stay where they are. */
         #foot {
           grid-area: 3/1/4/2;
+          justify-content: flex-start;
+          min-height: 122px;
           color: var(--ink);
           padding: 20px 14px 0 32px;
         }
@@ -335,15 +304,73 @@
         #num {
           font-size: 170px;
         }
+        #goal {
+          font-size: 28px;
+          line-height: 34px;
+        }
         #msg {
           font-size: 32px;
           line-height: 38px;
-          min-height: 38px;
         }
-        #sub {
+        #score {
+          font-size: 24px;
+          line-height: 32px;
+        }
+        #hint {
           font-size: 18px;
+          line-height: 30px;
+        }
+      }
+      @media (min-width: 560px) and (max-width: 899px) and (min-aspect-ratio: 7/5),
+        (min-width: 900px) and (max-height: 560px) {
+        #top {
+          padding: 8px 10px 0 24px;
+        }
+        #head,
+        #foot {
+          padding-left: 24px;
+        }
+        /* As tall as the question and the clock, so that the words below stay where they are. */
+        #head {
+          min-height: 172px;
+        }
+        #foot {
+          min-height: 92px;
+          padding-top: 12px;
+        }
+        h1 {
+          font-size: 30px;
+        }
+        h1 b {
+          font-size: 76px;
+        }
+        #num {
+          font-size: 112px;
+        }
+        #goal {
+          font-size: 22px;
+          line-height: 28px;
+        }
+        #msg {
+          font-size: 24px;
+          line-height: 30px;
+        }
+        #score {
+          font-size: 20px;
+          line-height: 26px;
+        }
+        #hint {
+          font-size: 16px;
           line-height: 24px;
-          min-height: 24px;
+        }
+      }
+      /* The total fits on a phone held sideways, below the browser's own bars. */
+      @media (max-height: 400px) {
+        #card {
+          padding: 6px 18px 10px;
+        }
+        #card h2 {
+          font-size: 40px;
         }
       }
     </style>
@@ -351,8 +378,14 @@
   <body>
     <canvas id="c" aria-hidden="true"></canvas>
     <div id="top">
-      <span id="round"></span><span id="best"></span
-      ><button id="mute" type="button">Mute sound</button>
+      <span id="round"></span><span id="best"></span>
+      <button id="mute" type="button" aria-label="Mute sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="speaker" d="M11 5 6 9H3v6h3l5 4z" />
+          <path class="on" d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12" />
+          <path class="off" d="m16 9 5 6m0-6-5 6" />
+        </svg>
+      </button>
     </div>
     <div id="head">
       <h1 id="ask" aria-live="polite"></h1>
@@ -361,10 +394,7 @@
       </div>
       <div id="tally" hidden aria-hidden="true">
         <div id="num">0</div>
-        <div id="track">
-          <div id="fill"></div>
-          <div id="mark"><span id="markt"></span></div>
-        </div>
+        <div id="goal"></div>
       </div>
     </div>
     <main
@@ -375,12 +405,10 @@
     >
       <section id="card" hidden aria-live="polite"></section>
     </main>
-    <div id="foot">
-      <div aria-live="polite">
-        <p id="msg"></p>
-        <p id="sub"></p>
-      </div>
-      <button id="go" type="button" disabled>Count them</button>
+    <div id="foot" aria-live="polite">
+      <p id="msg"></p>
+      <p id="score"></p>
+      <p id="hint"></p>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

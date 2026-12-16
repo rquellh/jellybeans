@@ -64,8 +64,11 @@ export function leavePage(): void {
 
 export const theJar = () => screen.getByRole('application', { name: /^Jar\./ });
 
-/** The button under the jar, by the name it has now. */
 export const button = (name: string) => screen.getByRole('button', { name });
+
+/** The names of all the buttons that can be seen. */
+export const buttons = () =>
+  screen.getAllByRole('button').map((each) => each.getAttribute('aria-label') ?? each.textContent);
 
 export async function hold(user: UserEvent): Promise<void> {
   await user.pointer({ keys: '[MouseLeft>]', target: theJar() });
@@ -73,6 +76,11 @@ export async function hold(user: UserEvent): Promise<void> {
 
 export async function letGo(user: UserEvent): Promise<void> {
   await user.pointer({ keys: '[/MouseLeft]', target: theJar() });
+}
+
+export async function tap(user: UserEvent): Promise<void> {
+  await hold(user);
+  await letGo(user);
 }
 
 /** The clock, as shown. It is hidden from screen readers, so it has no role or name. */
@@ -84,25 +92,22 @@ export const target = () =>
 
 /** What the page says about a jar that has been counted. */
 export function result() {
-  const words = screen.getByText(/^You poured/).textContent;
-  const [, poured, score] = /^You poured (\d+)\. Round score (\d+) out of 100$/.exec(words) ?? [];
-  return { poured: Number(poured), score: Number(score) };
+  const words = screen.getByText(/^Score \d+$/).textContent;
+  return { poured: Number(find('num').textContent), score: Number(words.slice('Score '.length)) };
 }
 
 /** Draw frames until the page says this, for 20 seconds at most. */
-export function advanceTo(frames: FakeFrames, text: string): void {
+export function advanceTo(frames: FakeFrames, text: string | RegExp): void {
   for (let i = 0; i < 400 && !screen.queryByText(text); i++) {
     frames.advance(0.05);
   }
   expect(screen.getByText(text)).toBeVisible();
 }
 
-/** Pour for this many seconds, let the beans settle, press Count them, and watch the count to its end. */
+/** Pour for this many seconds, then wait for the time to run out and the result to appear. */
 export async function playJar({ user, frames }: Mounted, seconds: number): Promise<void> {
   await hold(user);
   frames.advance(seconds);
   await letGo(user);
-  frames.advance(3);
-  await user.click(button('Count them'));
-  frames.advance(5);
+  advanceTo(frames, /^Score \d+$/);
 }

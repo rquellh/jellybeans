@@ -25,7 +25,7 @@ The browser tests need Google Chrome (they use the installed one; there is nothi
 ```sh
 npm test              # unit and integration tests: about 10 seconds
 npm run test:watch    # the same, again on every change
-npm run test:e2e      # real Chrome, desktop and phone, on its own server at port 8025: about a minute
+npm run test:e2e      # real Chrome, desktop and phone, on its own server at port 8025: about 2 minutes
 npm run test:all      # all of them
 npm run typecheck     # tsc, strict
 npm run lint          # oxlint, with Cloudflare's anti-slop rules
@@ -61,4 +61,4 @@ The settings are in `src/tuning.ts`. These are the ones to try first:
 | `SHAPES` | The outlines of the three jars                                  |
 
 After changing one, run `npm test`. It checks that every jar still holds its beans and that the highest targets can be
-reached in time.
+reached with 2 seconds to spare, even at the slowest flow.
