@@ -14,6 +14,6 @@ it('has the total, a row of five beans for each jar, and the address', () => {
     '🔴🔴🔴🔴🔴 Exactly right!',
     '🟢🟢🟢⚪⚪ 30 missing',
     '⚪⚪⚪⚪⚪ 180 too many',
-    'https://rquellh.github.io/jellybeans/',
+    'https://jellybeans.ryanquellhorst.com/',
   ]);
 });
