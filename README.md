@@ -3,7 +3,7 @@
 <p align="center">
   A quick guessing game with a jar, a clock and a lot of jellybeans, in your browser, on a phone or a desktop.
   <br />
-  <a href="https://rquellh.github.io/jellybeans/">Start pouring</a>
+  <a href="https://jellybeans.ryanquellhorst.com/">Start pouring</a>
   ·
   <a href="#about">About</a>
   ·
@@ -68,7 +68,7 @@ There isn't much to learn. You can:
 A shared result is a picture of your three jars, just as you poured them, with a short text and a link to the game.
 
 <p align="center">
-  <img src="docs/images/card.jpg" alt="A shared result: 236 out of 300, above three glass jars of jellybeans on a counter. The first has 11 missing, the second 19 too many, and the third 12 missing." width="60%">
+  <img src="docs/images/card.jpg" alt="A shared result: 235 out of 300, above three glass jars of jellybeans on a counter. The first has 11 missing, the second 19 too many, and the third 12 missing." width="60%">
 </p>
 
 Your best total is kept in your browser.
