@@ -50,5 +50,5 @@ the report or the page, never for a fixed time: GitHub's machines are slow and h
 
 ## Hosting
 
-GitHub Pages at https://jellybeans.ryanquellhorst.com/ (a CNAME at Namecheap, set as the custom domain in the repository's Pages settings), published by `.github/workflows/publish.yml` on every push to `main`. Pull requests run lint, format, Vitest
+GitHub Pages at https://jellybeans.ryanquellhorst.com/, published by `.github/workflows/publish.yml` on every push to `main`. Pull requests run lint, format, Vitest
 and Playwright.
