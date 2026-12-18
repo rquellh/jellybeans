@@ -85,4 +85,4 @@ machine, the tests, and the settings that change how it feels.
 
 ## License
 
-The code is under the [Apache License 2.0](LICENSE).
+Copyright 2026 Ryan Quellhorst. [All rights reserved](LICENSE).
