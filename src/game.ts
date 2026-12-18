@@ -17,7 +17,7 @@ import { RANGES, SHAPES, STEP } from './tuning.ts';
 import type { Shape } from './tuning.ts';
 
 const ROUNDS = RANGES.length;
-/** Presses are ignored for this many seconds after a result appears, so that nobody skips it by accident. */
+/** Presses are ignored for this many seconds after a result or the total appears, so that nobody skips it by accident. */
 const RESULT_GUARD = 0.5;
 /** The last jar's result gives way to the total after this many seconds. */
 const TOTAL_DELAY = 1.8;
@@ -63,6 +63,8 @@ export class Game implements Scene {
   readonly #events: RoundEvents;
   #deal: Deal;
   #best = loadBest();
+  /** When the total appeared, in seconds since the last jar's result. */
+  #totalAt = 0;
   /** Seconds of play that the physics has not caught up with. */
   #lag = 0;
 
@@ -114,7 +116,7 @@ export class Game implements Scene {
     this.round = this.#startRound(0);
   }
 
-  /** A new press: pour, or go on from a result. A press that deals the next jar does not pour into it. */
+  /** A new press: pour, or go on from a result or the total. A press that deals a jar does not pour into it. */
   press(): void {
     this.#sound.unlock();
     if (this.round.state === 'pour') {
@@ -125,6 +127,8 @@ export class Game implements Scene {
       } else {
         this.#showTotal();
       }
+    } else if (this.round.state === 'over' && this.#sinceResult() - this.#totalAt >= RESULT_GUARD) {
+      this.#playAgain();
     }
   }
 
@@ -215,6 +219,7 @@ export class Game implements Scene {
 
   #showTotal(): void {
     this.round.state = 'over';
+    this.#totalAt = this.#sinceResult();
     const total = totalOf(this.results);
     const isRecord = total > this.#best;
     if (isRecord) {

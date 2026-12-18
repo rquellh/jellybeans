@@ -29,7 +29,7 @@ tuning, and `README.md` is for players.
 - Few words and no buttons but the sound icon, and Share and Play again on the total. "Hold to pour" is the only instruction while pouring.
 - The count starts by itself, when the time is up or the jar is full and the beans are at rest. The target stays visible.
 - A press anywhere, or Space, pours and goes on from a result. The press that deals the next jar never pours into it, and
-  presses in the first half second of a result are ignored. The total appears by itself.
+  presses in the first half second of a result are ignored. The total appears by itself, and a press on it, after the same half second, starts a new game.
 - Never use yellow, amber, gold, orange or peach, in the beans or anywhere else.
 - Reduced motion gets a short, even count with no shaking or bouncing.
 - The best total stays under the localStorage key `how-many-jellybeans-best`.
