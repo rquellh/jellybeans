@@ -121,6 +121,7 @@ export class Page {
         <button id="again" type="button">Play again</button>
       </div>`;
     this.#card.hidden = false;
+    this.say(this.#message.textContent, this.#score.textContent, 'Tap to play again');
     this.#best.textContent = `Best ${best}`;
     find('again').addEventListener('click', onAgain);
     const shareButton = find('share');

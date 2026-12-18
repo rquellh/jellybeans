@@ -118,7 +118,7 @@ describe('after a result', () => {
 describe('after the last jar', () => {
   it('the total appears by itself, adds up the jars, and is saved as the best', async () => {
     const page = mountPage();
-    const { user, frames, sound } = page;
+    const { user, frames } = page;
     const jars = await playGame(page);
     const total = jars.reduce((sum, jar) => sum + jar.score, 0);
     expect(total).toBeGreaterThan(0);
@@ -144,13 +144,7 @@ describe('after the last jar', () => {
     expect(screen.getByText(`Best ${total}`)).toBeVisible();
     expect(localStorage.getItem(KEY)).toBe(String(total));
 
-    // Only Play again does anything now.
-    const { landed } = sound;
-    await tap(user);
-    await user.keyboard('[Space]');
-    frames.advance(3);
-    expect(screen.getByText('Your total')).toBeVisible();
-    expect(sound.landed).toBe(landed);
+    expect(screen.getByText('Tap to play again')).toBeVisible();
     expect(buttons()).toEqual(['Mute sound', 'Share', 'Play again']);
 
     await user.click(button('Play again'));
@@ -160,6 +154,34 @@ describe('after the last jar', () => {
     expect(clock()).toBe('6.0');
     const again = await playGame(page);
     expect(again.map((jar) => jar.target)).not.toEqual(jars.map((jar) => jar.target));
+  });
+
+  it('a press on the total starts a new game, but not at once, and does not pour into it', async () => {
+    const page = mountPage();
+    const { user, frames, sound } = page;
+    const jars = await playGame(page);
+    frames.advance(2);
+    expect(screen.getByText('Your total')).toBeVisible();
+
+    await tap(user); // too soon: nobody skips the total by accident
+    expect(screen.getByText('Your total')).toBeVisible();
+
+    frames.advance(0.5);
+    const { landed } = sound;
+    await hold(user);
+    frames.advance(3);
+    await letGo(user);
+    expect(screen.getByText('Round 1 of 3')).toBeVisible();
+    expect(screen.getByText('Your total')).not.toBeVisible();
+    expect(screen.getByText('Hold to pour')).toBeVisible();
+    expect(clock()).toBe('6.0');
+    expect(sound.landed).toBe(landed);
+    expect(target()).not.toBe(jars[0]?.target);
+
+    await playGame(page);
+    frames.advance(2.5);
+    await user.keyboard('[Space]');
+    expect(screen.getByText('Round 1 of 3')).toBeVisible();
   });
 
   it('lifting the finger that showed the total does not click the button now under it', async () => {
