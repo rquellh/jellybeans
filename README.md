@@ -16,6 +16,10 @@
   ·
   <a href="#at-the-counter">At the counter</a>
   ·
+  <a href="#sharing">Sharing</a>
+  ·
+  <a href="#on-your-home-screen">Install</a>
+  ·
   <a href="DEVELOPING.md">Developing</a>
 </p>
 
@@ -55,7 +59,7 @@ game is 300.
 <p align="center">
   <img src="docs/images/missing.jpg" alt="On a phone: 46 beans counted in a straight glass, with a target of 56. Ten outlines show where the missing beans would be. Score 64." width="32%">
   <img src="docs/images/too-many.jpg" alt="On a phone: 180 beans counted in a tapered vase, with a target of 162. The 18 extra beans on top are dark. Score 78." width="32%">
-  <img src="docs/images/total.jpg" alt="On a phone: the total, 235 out of 300, with the target, the beans poured and the score for each jar, and the buttons Share and Play again." width="32%">
+  <img src="docs/images/total.jpg" alt="On a phone: the total, 235 out of 300, with the target, the beans poured and the score for each jar, and the buttons Share and Play again. Below it are the words Tap to play again." width="32%">
 </p>
 
 ## At the counter
@@ -64,21 +68,41 @@ There isn't much to learn. You can:
 
 - **Pour.** Hold anywhere, or hold the space bar. It starts slowly and speeds up.
 - **Add a few.** Tap for one to three beans at a time.
-- **Go on.** Tap anywhere for the next jar. Your total comes up after the third.
-- **Share your result.** Tap **Share** on the total. A phone lists your apps, and a computer copies the result for you to paste anywhere.
+- **Go on.** Tap anywhere for the next jar. Your total comes up after the third, and another tap starts a new game.
+- **Share your result.** Tap **Share** on the total.
 - **Turn off the sound.** Tap the speaker at the top.
 
-A shared result is a picture of your three jars, just as you poured them, with a short text and a link to the game.
+## Sharing
+
+**Share** sends a picture of your three jars, just as you poured them, with a short text and a link to the game.
+
+- **On a phone or tablet**, it opens the usual list of your apps. Pick one to send it the picture and the text.
+  Some apps leave the text out, so the picture has the address on it too.
+- **On a computer**, it copies both, and the button says **Copied**. Paste it anywhere: some apps take the picture, and
+  others take the text.
 
 <p align="center">
   <img src="docs/images/card.jpg" alt="A shared result: 235 out of 300, above three glass jars of jellybeans on a counter. The first has 11 missing, the second 19 too many, and the third 12 missing." width="60%">
 </p>
 
-Your best total is kept in your browser.
+The text has a row for each jar, with up to five beans for how close you were:
+
+```text
+Jellybeans: 235 / 300
+🔴🔴🔴⚪⚪ 11 missing
+🟢🟢🟢🟢⚪ 19 too many
+🟣🟣🟣🟣🟣 12 missing
+https://jellybeans.ryanquellhorst.com/
+```
+
+If your browser can't share or copy pictures, only the text is sent.
+
+Your best total isn't shared. It is kept in your browser.
 
 ## On your home screen
 
 The game can be installed like an app. It then has its own icon, fills the screen, and plays without a connection.
+It is called **Jellybeans** there.
 
 - **iPhone or iPad**: open the game in Safari, tap **Share**, then **Add to Home Screen**.
 - **Android**: open it in Chrome, then choose **Add to Home screen** or **Install app** in the menu.

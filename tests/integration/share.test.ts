@@ -55,7 +55,7 @@ it('copies only the text if the browser cannot copy pictures', async () => {
 
   expect(await screen.findByRole('button', { name: 'Copied' })).toBeVisible();
   const text = await navigator.clipboard.readText();
-  expect(text).toContain(`How many jellybeans: ${total()}`);
+  expect(text).toContain(`Jellybeans: ${total()}`);
   expect(text.split('\n')).toHaveLength(5);
 });
 
@@ -86,7 +86,7 @@ describe('on a phone', () => {
     const copy = await shareFromPhone();
 
     expect(sheet).toHaveBeenCalledOnce();
-    expect(sheet.mock.calls[0]?.[0].text).toContain(`How many jellybeans: ${total()}`);
+    expect(sheet.mock.calls[0]?.[0].text).toContain(`Jellybeans: ${total()}`);
     expect(sheet.mock.calls[0]?.[0].files?.map((file) => file.name)).toEqual(['jellybeans.png']);
     expect(copy).not.toHaveBeenCalled();
     expect(button('Share')).toBeVisible();

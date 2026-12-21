@@ -10,7 +10,7 @@ it('has the total, a row of five beans for each jar, and the address', () => {
   ]);
 
   expect(text.split('\n')).toEqual([
-    'How many jellybeans: 160 / 300',
+    'Jellybeans: 160 / 300',
     '🔴🔴🔴🔴🔴 Exactly right!',
     '🟢🟢🟢⚪⚪ 30 missing',
     '⚪⚪⚪⚪⚪ 180 too many',

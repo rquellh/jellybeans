@@ -18,7 +18,7 @@ export function shareText(results: ReadonlyArray<Result>): string {
     const beans = (BEANS[i] ?? MISSED).repeat(won) + MISSED.repeat(BEANS_IN_ROW - won);
     return `${beans} ${verdict(poured, target)}`;
   });
-  return [`How many jellybeans: ${totalOf(results)} / 300`, ...rows, ADDRESS].join('\n');
+  return [`Jellybeans: ${totalOf(results)} / 300`, ...rows, ADDRESS].join('\n');
 }
 
 /** What to share. Make it before the press: browsers only allow sharing right after one. */

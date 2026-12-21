@@ -41,7 +41,7 @@ export function drawCard(jars: ReadonlyArray<CountedJar>, address: string): HTML
   ctx.textAlign = 'center';
   ctx.fillStyle = INK;
   const total = jars.reduce((sum, { round }) => sum + scoreOf(round.world.count, round.target), 0);
-  write('How many jellybeans', WIDTH / 2, 96, 52, 600);
+  write('Jellybeans', WIDTH / 2, 96, 52, 600);
   write(`${total} / 300`, WIDTH / 2, 252, 160, 700);
 
   ctx.fillStyle = '#ffffff';
