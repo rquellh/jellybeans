@@ -1,0 +1,16 @@
+{
+  // The service worker runs outside the page, so it has other globals. The first four settings are what TypeScript
+  // asks of a config that tsconfig.json refers to, which is how oxlint finds this one. TypeScript keeps its notes in outDir.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "outDir": "node_modules/.cache/worker",
+    "lib": ["ES2023", "WebWorker"],
+    "types": []
+  },
+  "include": ["src/worker.ts"],
+  "exclude": [],
+  "references": []
+}

@@ -4,16 +4,16 @@
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run typecheck && vite build",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "lint": "oxlint",
     "start": "vite",
     "test": "vitest run",
     "test:all": "vitest run && playwright test",
-    "test:e2e": "playwright test --project=desktop --project=phone",
+    "test:e2e": "playwright test --project=desktop --project=phone --project=offline",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json"
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "0.2.0",

@@ -17,6 +17,11 @@ tuning, and `README.md` is for players.
   `src/sprites.ts`: the canvas. `src/sound.ts`: Web Audio. `src/storage.ts`: the best total.
   `src/card.ts`: the picture of a finished game.
   `src/share.ts`: its text, and the share sheet or copying
+- `src/worker.ts`: the service worker, which saves the game to play offline. `src/offline.ts` starts it, in a build only.
+  `vite.config.ts` fills in its list of files and its version
+- `public/manifest.webmanifest`, `public/icon*`: the name, colors and icon of the installed game. The PNGs are made from
+  `icon.svg`
+- `src/fonts`: the font, kept here so that it works offline
 - `public/share.jpg`: the picture a link to the game shows on social media, 1200x630
 - `src/report.ts`: `window.jellybeansReport()`, read-only, for the browser tests
 - `src/math.ts`, `src/must.ts`: small helpers
@@ -32,6 +37,7 @@ tuning, and `README.md` is for players.
   presses in the first half second of a result are ignored. The total appears by itself, and a press on it, after the same half second, starts a new game.
 - Never use yellow, amber, gold, orange or peach, in the beans or anywhere else.
 - Reduced motion gets a short, even count with no shaking or bouncing.
+- The game works offline once visited, so it loads nothing from other sites. Nothing in the game asks to install it.
 - The best total stays under the localStorage key `how-many-jellybeans-best`.
 
 ## Rules

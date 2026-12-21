@@ -73,6 +73,16 @@ A shared result is a picture of your three jars, just as you poured them, with a
 
 Your best total is kept in your browser.
 
+## On your home screen
+
+The game can be installed like an app. It then has its own icon, fills the screen, and plays without a connection.
+
+- **iPhone or iPad**: open the game in Safari, tap **Share**, then **Add to Home Screen**.
+- **Android**: open it in Chrome, then choose **Add to Home screen** or **Install app** in the menu.
+- **Computer**: in Chrome or Edge, click the install icon in the address bar.
+
+On an iPhone or iPad the installed game keeps its own best total, so it starts again from nothing.
+
 ## What is drawn
 
 Everything you see is drawn by code as you play, and every bean really falls, rolls and settles. Nothing is
@@ -86,3 +96,6 @@ machine, the tests, and the settings that change how it feels.
 ## License
 
 Copyright 2026 Ryan Quellhorst. [All rights reserved](LICENSE).
+
+The font is [Fredoka](https://github.com/hafontia/Fredoka-One), under the
+[SIL Open Font License](src/fonts/OFL.txt).

@@ -25,7 +25,7 @@ The browser tests need Google Chrome (they use the installed one; there is nothi
 ```sh
 npm test              # unit and integration tests: about 10 seconds
 npm run test:watch    # the same, again on every change
-npm run test:e2e      # real Chrome, desktop and phone, on its own server at port 8025: about 2 minutes
+npm run test:e2e      # real Chrome, desktop, phone and offline, on its own servers at ports 8025 and 8026: about 2 minutes
 npm run test:all      # all of them
 npm run typecheck     # tsc, strict
 npm run lint          # oxlint, with Cloudflare's anti-slop rules
@@ -43,7 +43,21 @@ The tests are in `tests/`:
 - `e2e`: Playwright, holding with a real mouse or finger and reading `window.jellybeansReport()`
 - `support`: what the unit and integration tests share
 
+The `offline` browser tests use a real build, in `tests/out/site`, because only a build can be installed.
+
 Reports and traces of the browser tests go to `tests/out/`.
+
+## Installing and playing offline
+
+A build includes `sw.js`, the service worker made from `src/worker.ts`. On the first visit it saves every file of the
+game, and from then on the game starts from those saved files. `vite.config.ts` puts the list of files into it, with a
+version made from their contents.
+
+After a new version is published, the next visit still shows the old one while the new one is saved, and the visit after
+that shows the new one. `npm start` never uses it, so your changes show at once. `npx vite preview` does, on the same
+address: if `npm start` then shows an old build, unregister the worker in Chrome's DevTools, under Application.
+
+`public/icon.svg` is the icon. The PNG icons are pictures of it, so make them again after changing it.
 
 ## Change how it feels
 

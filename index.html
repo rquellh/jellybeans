@@ -7,7 +7,7 @@
       name="claude:search"
       content="A quick estimating game set in a pink sweet shop. Hold to pour glossy jellybeans into a glass jar, stop when you think you have hit the target number before the clock runs out, then watch them get counted. Three rounds with three different jars, scored out of 300."
     />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta
       name="description"
       content="Pour the jellybeans by eye, then watch them get counted. Three jars, 300 points."
@@ -28,14 +28,18 @@
       content="A glass jar filling with glossy jellybeans from a pink striped hopper."
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="data:," />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <!-- The game as an app: how it looks on a home screen, and the color of the bars around it. -->
+    <meta name="theme-color" content="#f6b7cd" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <style>
+      @font-face {
+        font-family: Fredoka;
+        font-weight: 300 700;
+        font-display: swap;
+        src: url('/src/fonts/fredoka.woff2') format('woff2');
+      }
       :root {
         --pink: #f6b7cd;
         --ink: #4a1030;
@@ -62,6 +66,9 @@
         position: relative;
         display: grid;
         grid-template-rows: auto 112px minmax(0, 1fr) 88px;
+        /* As an app the page fills the whole screen: its words and jar stay clear of a notch and the home bar. */
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+          env(safe-area-inset-left);
         cursor: pointer;
         user-select: none;
         -webkit-user-select: none;
