@@ -55,6 +55,8 @@ export interface World {
   readonly color: Uint8Array;
   readonly asleep: Uint8Array;
   readonly touched: Uint8Array;
+  /** Whether the bean's landing was heard. Only for the sound: `touched` misses some landings on bare glass. */
+  readonly heard: Uint8Array;
 
   /** How many beans are awake. */
   awake: number;
@@ -105,6 +107,7 @@ export function makeWorld(shape: Shape, size: JarSize, random: Random): World {
     color: flags(),
     asleep: flags(),
     touched: flags(),
+    heard: flags(),
     awake: 0,
     undisturbed: 0,
     hopperMouth: -1e9,
@@ -129,6 +132,7 @@ export function addBean(w: World, x: number, y: number, velocityY: number): void
   w.color[i] = Math.floor(w.random() * COLORS.length);
   w.asleep[i] = 0;
   w.touched[i] = NOTHING;
+  w.heard[i] = 0;
   w.still[i] = 0;
   w.undisturbed = 0;
   w.awake++;
@@ -198,7 +202,7 @@ const besideWall = (w: World, i: number): boolean =>
   must(w.y[i]) < w.height - 2 * w.radius;
 
 /** Lets the beans that are awake fall, and puts every bean in the grid. */
-function fall(w: World): void {
+function fall(w: World, onLand: () => void): void {
   const { x, y, velocityX, velocityY, firstInCell, nextInCell } = w;
   const maxSpeed = (0.85 * w.radius) / STEP;
   firstInCell.fill(-1);
@@ -210,7 +214,10 @@ function fall(w: World): void {
       velocityY[i] = Math.min(maxSpeed, must(velocityY[i]) + GRAVITY * STEP);
       x[i] = must(x[i]) + must(velocityX[i]) * STEP;
       y[i] = must(y[i]) + must(velocityY[i]) * STEP;
-      keepInside(w, i);
+      if (keepInside(w, i) && !w.heard[i]) {
+        w.heard[i] = 1;
+        onLand();
+      }
     }
     const cell = columnOf(w, i) + w.gridColumns * rowOf(w, i);
     nextInCell[i] = must(firstInCell[cell]);
@@ -329,7 +336,7 @@ function markBeansOnWalls(w: World): void {
 
 /** What touching does: damping, a hop on the first landing, rolling, and waking sleepers. */
 function applyContacts(w: World, pairsLength: number, onLand: () => void): void {
-  const { x, y, velocityX, velocityY, angle, asleep, touched, lean, pairs, radius } = w;
+  const { x, y, velocityX, velocityY, angle, asleep, touched, heard, lean, pairs, radius } = w;
   for (let p = 0; p < pairsLength; p += 2) {
     const i = must(pairs[p]);
     const j = must(pairs[p + 1]);
@@ -351,7 +358,11 @@ function applyContacts(w: World, pairsLength: number, onLand: () => void): void 
       // A first landing: the bean that landed makes a small hop.
       const side = touched[i] ? 1 : -1;
       const lander = touched[i] ? j : i;
-      onLand();
+      if (!heard[i] || !heard[j]) {
+        heard[i] = 1;
+        heard[j] = 1;
+        onLand();
+      }
       touched[i] = SOMETHING;
       touched[j] = SOMETHING;
       velocityX[lander] =
@@ -427,14 +438,17 @@ export function step(w: World, onLand: () => void): void {
   if (!w.awake) {
     return;
   }
-  fall(w);
+  fall(w, onLand);
   const pairsLength = findPairs(w);
   for (let round = 0; round < ITERATIONS; round++) {
     separate(w, pairsLength);
     for (let i = 0; i < w.count; i++) {
       if (!w.asleep[i] && keepInside(w, i) && !w.touched[i]) {
         w.touched[i] = SOMETHING;
-        onLand();
+        if (!w.heard[i]) {
+          w.heard[i] = 1;
+          onLand();
+        }
       }
     }
   }
