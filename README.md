@@ -88,7 +88,7 @@ There isn't much to learn. You can:
 The text has a row for each jar, with up to five beans for how close you were:
 
 ```text
-How many jellybeans: 235 / 300
+Jellybeans: 235 / 300
 🔴🔴🔴⚪⚪ 11 missing
 🟢🟢🟢🟢⚪ 19 too many
 🟣🟣🟣🟣🟣 12 missing
