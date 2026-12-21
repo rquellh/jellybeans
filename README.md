@@ -1,3 +1,6 @@
+<p align="center">
+  <img src="public/icon.svg" alt="The game's icon: a glass jar of jellybeans with a pink lid." width="128">
+</p>
 <h1 align="center">How many jellybeans</h1>
 <h3 align="center">Pour by eye, and stop when it looks right</h3>
 <p align="center">
