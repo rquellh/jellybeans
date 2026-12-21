@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Phones crop this to a circle or a rounded square: keep the jar within 204 of the middle. -->
+  <defs>
+    <path id="bend" d="M-13.6 2.4Q0 -4.4 13.6 2.4" />
+    <g id="bean" fill="none" stroke-linecap="round">
+      <use href="#bend" stroke="#4a1030" stroke-width="59.2" />
+      <use href="#bend" stroke="currentColor" stroke-width="51" />
+      <use href="#bend" stroke="#4a1030" stroke-opacity=".2" stroke-width="51" />
+      <use href="#bend" y="-3.4" stroke="currentColor" stroke-width="42.2" />
+      <path d="M-12.9 -11.2Q-4.1 -18 4.8 -11.2" stroke="#ffffff" stroke-opacity=".85" stroke-width="9.5" />
+    </g>
+    <path
+      id="jar"
+      d="M172 124C172 156 108 158 108 212V341A84 84 0 0 0 192 425H320A84 84 0 0 0 404 341V212C404 158 340 156 340 124Z"
+    />
+  </defs>
+
+  <rect width="512" height="512" fill="#f6b7cd" />
+
+  <use href="#jar" fill="#fad5e2" stroke="#4a1030" stroke-width="24" />
+  <use href="#jar" fill="none" stroke="#ffffff" stroke-width="17" transform="translate(256 275) scale(.946) translate(-256 -275)" />
+  <g>
+    <use href="#bean" color="#7fe3c0" transform="translate(254 380) rotate(0)" />
+    <use href="#bean" color="#8146bd" transform="translate(338 373) rotate(-30)" />
+    <use href="#bean" color="#62bd2e" transform="translate(171 371) rotate(36)" />
+    <use href="#bean" color="#d3123a" transform="translate(287 325) rotate(11)" />
+    <use href="#bean" color="#45aef0" transform="translate(215 316) rotate(-79)" />
+    <use href="#bean" color="#62bd2e" transform="translate(351 298) rotate(54)" />
+    <use href="#bean" color="#ea2f86" transform="translate(157 292) rotate(-77)" />
+    <use href="#bean" color="#ffffff" transform="translate(275 264) rotate(2)" />
+    <use href="#bean" color="#8146bd" transform="translate(212 232) rotate(-69)" />
+    <use href="#bean" color="#ea2f86" transform="translate(358 217) rotate(90)" />
+    <use href="#bean" color="#45aef0" transform="translate(158 208) rotate(-69)" />
+    <use href="#bean" color="#7fe3c0" transform="translate(287 206) rotate(2)" />
+  </g>
+
+  <rect x="148" y="92" width="216" height="38" rx="19" fill="#ea2f86" stroke="#4a1030" stroke-width="10" />
+  <path d="M172 105H270" stroke="#ffffff" stroke-opacity=".7" stroke-width="8" stroke-linecap="round" />
+</svg>

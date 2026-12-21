@@ -3,6 +3,11 @@ import type { ReporterDescription } from '@playwright/test';
 
 const PORT = 8025;
 const SITE = `http://127.0.0.1:${PORT}/`;
+// The built site, for the tests of playing offline: the development server has no service worker.
+const BUILT_PORT = 8026;
+const BUILT_SITE = `http://127.0.0.1:${BUILT_PORT}/`;
+const BUILT_DIR = 'tests/out/site';
+const OFFLINE_TESTS = '**/offline.test.ts';
 
 // On machines without a GPU, Chrome draws in software, and slowly.
 const CI = Boolean(process.env.CI);
@@ -33,14 +38,37 @@ export default defineConfig({
   expect: { timeout: 10_000 * slower },
   workers: 1, // each test needs the GPU to itself
   use: { baseURL: SITE, trace: 'retain-on-failure' },
-  // Its own server, so the owner's on port 8002 is left alone. Vite allows one server a project unless told otherwise.
-  webServer: {
-    command: `npx vite --port ${PORT} --strictPort --bypass-lock`,
-    url: SITE,
-    reuseExistingServer: false,
-  },
+  // Their own servers, so the owner's on port 8002 is left alone. Vite allows one server a project unless told otherwise.
+  webServer: [
+    {
+      command: `npx vite --port ${PORT} --strictPort --bypass-lock`,
+      url: SITE,
+      reuseExistingServer: false,
+    },
+    {
+      command: `npx vite build --outDir ${BUILT_DIR} --emptyOutDir && npx vite preview --outDir ${BUILT_DIR} --port ${BUILT_PORT} --strictPort`,
+      url: BUILT_SITE,
+      reuseExistingServer: false,
+    },
+  ],
   projects: [
-    { name: 'desktop', testDir: 'tests/e2e', use: { ...chrome, viewport: desktop } },
-    { name: 'phone', testDir: 'tests/e2e', use: { ...phone, ...chrome } },
+    {
+      name: 'desktop',
+      testDir: 'tests/e2e',
+      testIgnore: OFFLINE_TESTS,
+      use: { ...chrome, viewport: desktop },
+    },
+    {
+      name: 'phone',
+      testDir: 'tests/e2e',
+      testIgnore: OFFLINE_TESTS,
+      use: { ...phone, ...chrome },
+    },
+    {
+      name: 'offline',
+      testDir: 'tests/e2e',
+      testMatch: OFFLINE_TESTS,
+      use: { ...chrome, viewport: desktop, baseURL: BUILT_SITE },
+    },
   ],
 });

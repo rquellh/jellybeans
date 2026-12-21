@@ -30,5 +30,7 @@
     "playwright.config.ts",
     "oxlint.config.ts",
     "oxfmt.config.ts"
-  ]
+  ],
+  "exclude": ["src/worker.ts"],
+  "references": [{ "path": "./tsconfig.worker.json" }]
 }

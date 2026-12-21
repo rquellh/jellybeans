@@ -4,5 +4,8 @@ The source code, artwork and other files in this repository are public to read, 
 permission is given to copy, modify, distribute, sell or publish them, in whole or in part, without written permission
 from the copyright holder.
 
+The Fredoka font in `src/fonts` is not part of this. It belongs to its own authors, under the SIL Open Font License in
+`src/fonts/OFL.txt`.
+
 Rights that GitHub's Terms of Service give to its users, and rights already given under an earlier license, are not
 affected.
