@@ -18,7 +18,8 @@ export class GamePage {
   readonly page: Page;
   readonly jar: Locator;
   readonly round: Locator;
-  readonly best: Locator;
+  /** The switch between the daily and practice. */
+  readonly modes: Locator;
   readonly mute: Locator;
   /** "Pour 47 jellybeans". */
   readonly ask: Locator;
@@ -32,7 +33,10 @@ export class GamePage {
   readonly hint: Locator;
   /** The total, at the end of a game. */
   readonly card: Locator;
-  readonly again: Locator;
+  readonly practice: Locator;
+  /** The button that opens the statistics. */
+  readonly chart: Locator;
+  readonly statistics: Locator;
   readonly #isTouch: boolean;
   #touch: CDPSession | null = null;
 
@@ -41,7 +45,7 @@ export class GamePage {
     this.#isTouch = isTouch;
     this.jar = page.getByRole('application', { name: /^Jar\./ });
     this.round = page.locator('#round');
-    this.best = page.locator('#best');
+    this.modes = page.locator('#modes');
     this.mute = page.locator('#mute');
     this.ask = page.locator('#ask');
     this.clock = page.locator('#clock');
@@ -51,7 +55,9 @@ export class GamePage {
     this.score = page.locator('#score');
     this.hint = page.locator('#hint');
     this.card = page.locator('#card');
-    this.again = page.getByRole('button', { name: 'Play again' });
+    this.chart = page.locator('#chart');
+    this.statistics = page.locator('#statistics');
+    this.practice = page.locator('#practice');
   }
 
   /** The script has run, and the first jar waits with its clock stopped. */
@@ -126,11 +132,26 @@ export class GamePage {
     await this.page.setViewportSize(own);
   }
 
+  /** On every kind of screen: the whole statistics card shows, and none of it has to be scrolled. */
+  async expectStatisticsFit(): Promise<void> {
+    const own = must(this.page.viewportSize());
+    for (const size of [own, ...SCREENS]) {
+      await this.page.setViewportSize(size);
+      await expect
+        .poll(() => this.statistics.evaluate((e) => e.scrollHeight <= e.clientHeight), {
+          message: `at ${size.width}x${size.height}`,
+        })
+        .toBe(true);
+    }
+    await this.page.setViewportSize(own);
+  }
+
   /** What is wrong with the layout now, in words. */
   async #problems(): Promise<Array<string>> {
     const parts = {
       round: this.round,
-      best: this.best,
+      modes: this.modes,
+      chart: this.chart,
       mute: this.mute,
       ask: this.ask,
       clock: this.clock,

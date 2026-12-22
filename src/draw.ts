@@ -7,7 +7,7 @@ import type { Reveal } from './reveal.ts';
 import type { Round } from './round.ts';
 import { makeSprites, SPRITE_SIZE } from './sprites.ts';
 import type { Sprites } from './sprites.ts';
-import { COUNTER, WORLD_HEIGHT, WORLD_WIDTH } from './tuning.ts';
+import { COUNTER, WORLD_HEIGHT, WORLD_WIDTH, ZOOM } from './tuning.ts';
 
 /** The parts of a count that show in the jar. */
 type Counted = Pick<Reveal, 'calm' | 'countedAt' | 'doneAt' | 'ghosts' | 'rank' | 'score' | 'time'>;
@@ -41,6 +41,12 @@ const GLASS = 2.5;
 /** How much wider the hopper's top is than its opening, on each side. */
 const FLARE = 12;
 
+/** What a jar needs beside it, on each side, and above it for the hopper. */
+const BESIDE = 12;
+const ABOVE = 98;
+/** The least of the counter that shows under a jar, in CSS pixels, before the words begin. */
+const COUNTER_EDGE = 5;
+
 /** Seconds that a bean hops for when it is counted. */
 const HOP = 0.28;
 
@@ -52,6 +58,8 @@ export class Picture {
   readonly #stage: HTMLElement;
   readonly #ctx: CanvasRenderingContext2D;
   #view: View = { left: 0, top: 0, scale: 1, density: 1, pageWidth: 0, highest: 0 };
+  /** The jar that the view is made for. */
+  #round: Round | null = null;
   /** Made when next needed, as they depend on the size of the beans and of the page. */
   #sprites: Sprites | null = null;
 
@@ -61,7 +69,13 @@ export class Picture {
     this.#ctx = must(canvas.getContext('2d'));
   }
 
-  /** Fits the world in the stage. Call it when the page changes size, and for each new jar. */
+  /** Looks at another jar. */
+  show(round: Round): void {
+    this.#round = round;
+    this.layout();
+  }
+
+  /** Fits the world in the stage, or only the jar if that is closer. Call it when the page changes size. */
   layout(): void {
     const canvas = this.#canvas;
     const page = document.body.getBoundingClientRect();
@@ -73,16 +87,34 @@ export class Picture {
       canvas.width = width;
       canvas.height = height;
     }
-    const scale = Math.min(stage.width / WORLD_WIDTH, stage.height / WORLD_HEIGHT);
+    const whole = Math.min(stage.width / WORLD_WIDTH, stage.height / WORLD_HEIGHT);
+    // The counter goes on below the stage, behind the words there.
+    const under = page.bottom - stage.bottom;
+    const edge = Math.max(COUNTER_EDGE, (WORLD_HEIGHT - COUNTER) * whole - under);
+    const scale = Math.max(whole, this.#closest(stage.width, stage.height - edge, whole));
     this.#view = {
       left: stage.left + (stage.width - WORLD_WIDTH * scale) / 2,
-      top: stage.bottom - WORLD_HEIGHT * scale,
+      top: stage.bottom - edge - COUNTER * scale,
       scale,
       density,
       pageWidth: page.width,
-      highest: WORLD_HEIGHT - stage.height / scale,
+      highest: COUNTER - (stage.height - edge) / scale,
     };
     this.#sprites = null;
+  }
+
+  /** The scale at which the jar and its hopper fill this room, but no closer than the jar's zoom. */
+  #closest(width: number, height: number, whole: number): number {
+    if (!this.#round) {
+      return whole;
+    }
+    const { index, world } = this.#round;
+    const half = Math.max(...world.shape.profile.map(([, halfWidth]) => halfWidth)) * world.height;
+    return Math.min(
+      whole * must(ZOOM[index]),
+      width / (2 * (half + BESIDE)),
+      height / (world.height + ABOVE),
+    );
   }
 
   /** Draws only a counted jar on another canvas, at rest: its middle at `x`, standing on a counter. */

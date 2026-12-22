@@ -12,6 +12,8 @@ const LONGEST_FRAME = 0.05;
 export interface AppOptions {
   sound: Sound;
   random: Random;
+  /** The number of today's daily. */
+  today: () => number;
 }
 
 /** Did the event happen on a button? */
@@ -25,6 +27,12 @@ function listenToPresses(page: Page, game: Game, sound: Sound): void {
   /** The finger or mouse that pressed last. Lifting another one, as from a button, does not stop the pour. */
   let pressing: number | null = null;
   window.addEventListener('pointerdown', (event) => {
+    if (page.statistics.open) {
+      if (event.target === page.statistics) {
+        page.statistics.close(); // a press beside the card
+      }
+      return;
+    }
     if (isOnButton(event) || event.button) {
       return;
     }
@@ -58,9 +66,9 @@ function listenToPresses(page: Page, game: Game, sound: Sound): void {
 }
 
 /** The space bar does what a press does, unless a button has the focus: then it presses the button. */
-function listenToSpaceBar(game: Game): void {
+function listenToSpaceBar(page: Page, game: Game): void {
   window.addEventListener('keydown', (event) => {
-    if (event.code !== 'Space' || isOnButton(event)) {
+    if (event.code !== 'Space' || isOnButton(event) || page.statistics.open) {
       return;
     }
     event.preventDefault();
@@ -87,17 +95,45 @@ function listenToMute(page: Page, sound: Sound): void {
   });
 }
 
-export function startApp({ sound, random }: AppOptions): void {
+function listenToTop(page: Page, game: Game): void {
+  for (const mode of ['daily', 'practice'] as const) {
+    page[mode].addEventListener('click', (event) => {
+      game.switchTo(mode);
+      if (event.detail > 0) {
+        page[mode].blur(); // as for the sound button
+      }
+    });
+  }
+  let byPointer = false;
+  page.chart.addEventListener('click', (event) => {
+    byPointer = event.detail > 0;
+    game.showStatistics();
+  });
+  page.statistics.addEventListener('close', () => {
+    if (byPointer) {
+      page.chart.blur(); // the browser puts the focus back there, where the space bar would not pour
+    }
+  });
+}
+
+export function startApp({ sound, random, today }: AppOptions): void {
   const page = new Page();
   const picture = new Picture(page.canvas, page.stage);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const game = new Game({ page, picture, sound, random, isCalm: () => reducedMotion.matches });
+  const isCalm = (): boolean => reducedMotion.matches;
+  const game = new Game({ page, picture, sound, random, today, isCalm });
 
   listenToPresses(page, game, sound);
-  listenToSpaceBar(game);
+  listenToSpaceBar(page, game);
   listenToMute(page, sound);
+  listenToTop(page, game);
   window.addEventListener('blur', () => game.release());
-  document.addEventListener('visibilitychange', () => game.release());
+  document.addEventListener('visibilitychange', () => {
+    game.release();
+    if (!document.hidden) {
+      game.comeBack();
+    }
+  });
   new ResizeObserver(() => picture.layout()).observe(page.stage);
   window.addEventListener('resize', () => picture.layout());
   window.jellybeansReport = () => jellybeansReport(game);

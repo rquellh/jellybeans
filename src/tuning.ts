@@ -41,6 +41,8 @@ export const COLORS = [
 ] as const;
 /** The share of a jar's area that its beans' circles cover. Used to size the jar. */
 export const PACKING = 0.74;
+/** How much closer each jar is seen than when the whole world fits the page. Only as far as there is room. */
+export const ZOOM: PerJar<number> = [1.45, 1.3, 1.3];
 
 /** A jar's outline, relative to its height. */
 export interface Shape {

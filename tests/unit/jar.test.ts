@@ -1,9 +1,9 @@
 // The size of the jars (src/jar.ts).
 import { describe, expect, it } from 'vitest';
 import { shapeWidth, sizeJar } from '../../src/jar.ts';
+import { seeded } from '../../src/math.ts';
 import { must } from '../../src/must.ts';
 import { PACKING, RADII, RANGES, SHAPES, WORLD_WIDTH } from '../../src/tuning.ts';
-import { seeded } from '../support/random.ts';
 
 const cases = SHAPES.flatMap((shape, shapeIndex) =>
   RANGES.flatMap((range, round) => range.map((target) => ({ shape, shapeIndex, round, target }))),

@@ -103,4 +103,11 @@ export function fillGaps(): void {
   );
   fill(Element.prototype, 'getBoundingClientRect', () => new DOMRect(0, 0, 390, 600));
   fill(Element.prototype, 'setPointerCapture', () => {});
+  fill(HTMLDialogElement.prototype, 'showModal', function showModal(this: HTMLDialogElement) {
+    this.open = true;
+  });
+  fill(HTMLDialogElement.prototype, 'close', function close(this: HTMLDialogElement) {
+    this.open = false;
+    this.dispatchEvent(new Event('close'));
+  });
 }
