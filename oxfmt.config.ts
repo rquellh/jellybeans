@@ -4,7 +4,6 @@ import { defineConfig } from 'oxfmt';
 // with (the `fmt` block of its vite.config.ts). Anything not listed here keeps
 // oxfmt's default: semicolons, trailing commas, and lines up to 100 wide.
 export default defineConfig({
-  ignorePatterns: ['ios/**'], // made by Capacitor and Xcode
   singleQuote: true,
   sortImports: {
     newlinesBetween: false,
