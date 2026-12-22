@@ -1,8 +1,9 @@
 # How many jellybeans
 
-A browser game in strict TypeScript and Vite, with no runtime dependencies. Pour a target number of jellybeans by eye
-against a clock, then watch them be counted: three jars, 300 points. `DEVELOPING.md` covers running, checking and
-tuning, and `README.md` is for players.
+A browser game in strict TypeScript and Vite, with no runtime dependencies. The iOS app is the same build
+inside Capacitor, which never becomes part of the website. Pour a target number of jellybeans by eye against a clock,
+then watch them be counted: three jars, 300 points. `DEVELOPING.md` covers running, checking and tuning, and `README.md`
+is for players.
 
 ## Files
 
@@ -21,6 +22,8 @@ tuning, and `README.md` is for players.
   `vite.config.ts` fills in its list of files and its version
 - `public/manifest.webmanifest`, `public/icon*`: the name, colors and icon of the installed game. The PNGs are made from
   `icon.svg`
+- `capacitor.config.ts`, `ios/`: the iOS app. `npm run ios` puts the current build into it. Its icon and launch screen are
+  made from `icon.svg`
 - `src/fonts`: the font, kept here so that it works offline
 - `public/share.jpg`: the picture a link to the game shows on social media, 1200x630
 - `src/report.ts`: `window.jellybeansReport()`, read-only, for the browser tests
