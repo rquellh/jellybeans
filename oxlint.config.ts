@@ -6,7 +6,8 @@ export default defineConfig({
   extends: [cloudflare],
   // oxlint reads these two from this file only, so they are passed along by hand.
   env: cloudflare.env,
-  ignorePatterns: cloudflare.ignorePatterns,
+  // ios/ is made by Capacitor, and links to its code.
+  ignorePatterns: [...cloudflare.ignorePatterns, 'ios/**'],
   overrides: [
     // In a test file one `describe` holds every test, so it is one long function.
     { files: ['**/*.test.ts', 'tests/**'], rules: { 'max-lines-per-function': 'off' } },
