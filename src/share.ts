@@ -11,32 +11,41 @@ const BEANS = ['🔴', '🟢', '🟣'];
 const MISSED = '⚪';
 const BEANS_IN_ROW = 5;
 
-/** The total, a row of beans for each jar (one for every 20 points) and the address. */
-export function shareText(results: ReadonlyArray<Result>): string {
-  const rows = results.map(({ target, poured, score }, i) => {
-    const won = Math.round((score / 100) * BEANS_IN_ROW);
-    const beans = (BEANS[i] ?? MISSED).repeat(won) + MISSED.repeat(BEANS_IN_ROW - won);
-    return `${beans} ${verdict(poured, target)}`;
-  });
-  return [`Jellybeans: ${totalOf(results)} / 300`, ...rows, ADDRESS].join('\n');
+/** A row of beans for jar 0, 1 or 2: one for every 20 points. */
+function beanRow(score: number, index: number): string {
+  const won = Math.round((score / 100) * BEANS_IN_ROW);
+  return (BEANS[index] ?? MISSED).repeat(won) + MISSED.repeat(BEANS_IN_ROW - won);
+}
+
+/** The total, a row of beans for each jar and the address. `daily`: its number, or null for practice. */
+export function shareText(results: ReadonlyArray<Result>, daily: number | null): string {
+  const rows = results.map(
+    ({ target, poured, score }, i) => `${beanRow(score, i)} ${verdict(poured, target)}`,
+  );
+  const name = daily === null ? 'Jellybeans' : `Jellybeans #${daily}`;
+  return [`${name}: ${totalOf(results)} / 300`, ...rows, ADDRESS].join('\n');
 }
 
 /** What to share. Make it before the press: browsers only allow sharing right after one. */
 export interface Shareable {
   text: string;
-  /** A PNG file. */
-  picture: File;
+  /** A PNG file, or null to share only the text. */
+  picture: File | null;
 }
 
 export async function makeShareable(
   results: ReadonlyArray<Result>,
-  card: HTMLCanvasElement,
+  { daily, picture: card }: { daily: number | null; picture: HTMLCanvasElement | null },
 ): Promise<Shareable> {
+  const text = shareText(results, daily);
+  if (!card) {
+    return { text, picture: null };
+  }
   const blob = await new Promise<Blob | null>((resolve) => {
     card.toBlob(resolve, 'image/png');
   });
   const picture = new File([must(blob)], 'jellybeans.png', { type: 'image/png' });
-  return { text: shareText(results), picture };
+  return { text, picture };
 }
 
 /** `shared`: the player saw the share sheet, and may have closed it. */
@@ -47,7 +56,7 @@ async function openSheet({ text, picture }: Shareable): Promise<boolean> {
   if (!('share' in navigator) || !matchMedia('(pointer: coarse)').matches) {
     return false;
   }
-  const whole = { text, files: [picture] };
+  const whole = picture ? { text, files: [picture] } : { text };
   const takesFiles = 'canShare' in navigator && navigator.canShare(whole);
   try {
     await navigator.share(takesFiles ? whole : { text });
@@ -57,8 +66,12 @@ async function openSheet({ text, picture }: Shareable): Promise<boolean> {
   }
 }
 
-/** Copies both: the app it is pasted into takes the picture or the text. */
+/** Copies both, if there is a picture: the app it is pasted into takes the picture or the text. */
 async function copy({ text, picture }: Shareable): Promise<void> {
+  if (!picture) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
   try {
     const words = new Blob([text], { type: 'text/plain' });
     await navigator.clipboard.write([

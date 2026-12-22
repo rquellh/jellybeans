@@ -62,20 +62,20 @@ describe('the clock', () => {
 
 it('only counts when the time is up: there is no button to do it sooner', async () => {
   const { user, frames, sound } = mountPage();
-  expect(buttons()).toEqual(['Mute sound']);
+  expect(buttons()).toEqual(['Daily', 'Practice', 'Statistics', 'Mute sound']);
   await hold(user);
   frames.advance(1);
   await letGo(user);
 
   frames.advance(4.8); // long after the beans have come to rest
 
-  expect(buttons()).toEqual(['Mute sound']);
+  expect(buttons()).toEqual(['Daily', 'Practice', 'Mute sound']);
   expect(find('clock')).toBeVisible();
   expect(sound.counted).toEqual([]);
   frames.advance(1.5);
   expect(sound.counted).not.toEqual([]);
   expect(find('num')).toBeVisible();
-  expect(buttons()).toEqual(['Mute sound']);
+  expect(buttons()).toEqual(['Daily', 'Practice', 'Mute sound']);
 });
 
 it('counts by itself when the jar is full, with time left', async () => {

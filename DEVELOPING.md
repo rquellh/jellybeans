@@ -76,3 +76,10 @@ The settings are in `src/tuning.ts`. These are the ones to try first:
 
 After changing one, run `npm test`. It checks that every jar still holds its beans and that the highest targets can be
 reached with 2 seconds to spare, even at the slowest flow.
+
+### Keep the daily the same for everyone
+
+The number of the day decides the daily's jars, in `src/daily.ts`, where `FIRST_DAY` is the date of Daily #1. A change to
+`RANGES`, `SHAPES`, `FLOW` or the order in which the random numbers are used also changes the daily, and players who still
+have the old version would get other jars on the same day. A test in `tests/unit/daily.test.ts` pins the shapes and targets of some days.
+If it fails, let the change begin on a day to come.

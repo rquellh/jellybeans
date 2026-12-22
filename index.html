@@ -90,12 +90,24 @@
       #top {
         display: flex;
         align-items: center;
-        gap: 14px;
+        gap: 10px;
         padding: 6px 14px 0;
-        font-size: 15px;
+        font-size: 16px;
+        white-space: nowrap;
       }
-      #best {
-        margin-left: auto;
+      /* A dot for each jar, filled in up to the one being played. */
+      #round {
+        display: flex;
+        gap: 6px;
+      }
+      #round i {
+        width: 11px;
+        height: 11px;
+        border: 2px solid var(--ink);
+        border-radius: 50%;
+      }
+      #round .on {
+        background: var(--ink);
       }
       button {
         font: inherit;
@@ -111,13 +123,7 @@
         outline: 3px solid var(--ink);
         outline-offset: 2px;
       }
-      /* The icon lines up with the edge of the page's text, not the space around it. */
-      #mute {
-        display: grid;
-        place-items: center;
-        margin-right: -10px;
-      }
-      #mute svg {
+      button svg {
         width: 24px;
         height: 24px;
         fill: none;
@@ -125,6 +131,60 @@
         stroke-width: 2;
         stroke-linecap: round;
         stroke-linejoin: round;
+      }
+      #chart,
+      #mute,
+      #close {
+        display: grid;
+        place-items: center;
+        flex: none;
+        padding: 0;
+      }
+      /* The icons line up with the edges of the page's text, not the space around them. */
+      #chart {
+        margin-left: auto;
+      }
+      #chart svg {
+        stroke-width: 4;
+      }
+      #mute {
+        margin: 0 -10px 0 -8px;
+      }
+      /* The switch between the daily and practice. */
+      .modes {
+        display: flex;
+        flex: none;
+        padding: 0 3px;
+        /* 38px high to look at, and 44px to press. */
+        background: linear-gradient(#fff, #fff) center / 100% 40px no-repeat;
+        border-radius: 22px;
+      }
+      #modes {
+        margin-left: -4px;
+      }
+      .modes button {
+        padding: 0 14px;
+        font-size: 15px;
+        font-weight: 600;
+        border-radius: 22px;
+        background: none center / 100% 34px no-repeat;
+      }
+      .modes [aria-pressed='true'] {
+        color: #fff;
+        background-image: linear-gradient(var(--ink), var(--ink));
+      }
+      #close svg {
+        width: 20px;
+        height: 20px;
+        stroke-width: 3.5;
+      }
+      /* A press on the switch pours, like one anywhere else, until it works again. */
+      .busy #modes {
+        opacity: 0.55;
+        pointer-events: none;
+      }
+      .busy #chart {
+        visibility: hidden;
       }
       #mute .speaker {
         fill: currentColor;
@@ -266,7 +326,7 @@
         padding: 4px 2px;
         border-bottom: 2px solid #f9d3e0;
       }
-      #actions {
+      .actions {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 10px;
@@ -284,6 +344,105 @@
       #card button:active {
         transform: translateY(2px);
       }
+      #statistics {
+        width: min(334px, calc(100% - 24px));
+        margin: auto;
+        padding: 0;
+        color: inherit;
+        background: #fff;
+        border: 3px solid var(--ink);
+        border-radius: 24px;
+        cursor: default;
+      }
+      #statistics::backdrop {
+        background: rgb(74 16 48 / 35%);
+      }
+      #statistics > div {
+        padding: 10px 18px 16px;
+      }
+      #statistics header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-right: -12px;
+      }
+      #statistics h2 {
+        font-size: 22px;
+        font-weight: 600;
+      }
+      #statistics h3 {
+        font-size: 17px;
+        font-weight: 600;
+      }
+      #statistics ul {
+        display: grid;
+        margin: 8px 0 14px;
+        padding: 0;
+        list-style: none;
+      }
+      #statistics .numbers {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        font-size: 15px;
+        text-align: center;
+      }
+      .numbers li {
+        padding: 10px 4px;
+        background: #fbe3ec;
+        border-radius: 18px;
+      }
+      .numbers b {
+        display: block;
+        font-size: 32px;
+        line-height: 1.1;
+        font-weight: 700;
+      }
+      #statistics .bands {
+        gap: 8px;
+        font-variant-numeric: tabular-nums;
+      }
+      .bands li {
+        display: grid;
+        grid-template-columns: 80px 1fr auto;
+        align-items: center;
+        gap: 10px;
+      }
+      .bands i {
+        height: 16px;
+        border-radius: 8px;
+        background: #fbe3ec;
+        overflow: hidden;
+      }
+      .bands i b {
+        display: block;
+        height: 100%;
+        border-radius: 8px;
+        background: var(--ink);
+      }
+      #statistics .modes {
+        background-image: linear-gradient(#fbe3ec, #fbe3ec);
+      }
+      #statistics .modes button {
+        padding: 0 10px;
+      }
+      /* Practice has three numbers: the first takes the whole row. */
+      .numbers li:first-child:nth-last-child(3) {
+        grid-column: 1/3;
+      }
+      /* On a phone held sideways the numbers and the bars are side by side. */
+      @media (max-height: 520px) {
+        #statistics {
+          width: min(600px, calc(100% - 24px));
+        }
+        #statistics > div {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 0 24px;
+        }
+        #statistics header {
+          grid-column: 1/3;
+        }
+      }
       [hidden] {
         display: none !important;
       }
@@ -299,7 +458,7 @@
       @media (min-width: 900px), (min-width: 560px) and (min-aspect-ratio: 7/5) {
         body {
           grid-template: auto minmax(min-content, 1fr) auto minmax(0, 1fr) / clamp(
-              260px,
+              320px,
               38%,
               420px
             ) minmax(0, 1fr);
@@ -409,7 +568,14 @@
   <body>
     <canvas id="c" aria-hidden="true"></canvas>
     <div id="top">
-      <span id="round"></span><span id="best"></span>
+      <div id="modes" class="modes" role="group" aria-label="Game">
+        <button id="daily" type="button" aria-pressed="true">Daily</button>
+        <button id="practice" type="button" aria-pressed="false">Practice</button>
+      </div>
+      <span id="round" role="img"><i></i><i></i><i></i></span>
+      <button id="chart" type="button" aria-label="Statistics">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-5M12 19V5M19 19v-9" /></svg>
+      </button>
       <button id="mute" type="button" aria-label="Mute sound">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path class="speaker" d="M11 5 6 9H3v6h3l5 4z" />
@@ -441,6 +607,7 @@
       <p id="score"></p>
       <p id="hint"></p>
     </div>
+    <dialog id="statistics" aria-labelledby="statistics-name"></dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

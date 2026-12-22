@@ -1,8 +1,8 @@
 // What a jar asks for, what a guess is worth, and the pace of the count (src/rules.ts).
 import { describe, expect, it } from 'vitest';
+import { seeded } from '../../src/math.ts';
 import { countSchedule, pickTarget, scoreOf, verdict } from '../../src/rules.ts';
 import { RANGES } from '../../src/tuning.ts';
-import { seeded } from '../support/random.ts';
 
 /** The seconds between each bean's count and the one before. */
 const gaps = (times: Float32Array): Array<number> =>

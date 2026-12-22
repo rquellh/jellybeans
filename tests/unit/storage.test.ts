@@ -1,6 +1,7 @@
-// Keeping the best total between visits (src/storage.ts).
+// Keeping the daily and the statistics between visits (src/storage.ts).
 import { afterEach, expect, it, vi } from 'vitest';
-import { loadBest, saveBest } from '../../src/storage.ts';
+import { NO_GAMES } from '../../src/statistics.ts';
+import { loadDaily, loadPractice, saveDaily, savePractice } from '../../src/storage.ts';
 
 const KEY = 'how-many-jellybeans-best';
 
@@ -19,27 +20,42 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it('finds the best total of an earlier visit, under the key it has always had', () => {
-  const kept = new Map<string, string>();
-  stubStorage(kept);
+const TALLY = { played: 2, sum: 400, best: 212, bands: [0, 1, 1, 0] };
+const DAILY = { number: 4, results: [], streak: 2, tally: TALLY };
 
-  saveBest(212);
-
-  expect(kept).toEqual(new Map([[KEY, '212']]));
-  expect(loadBest()).toBe(212);
-});
-
-it('starts from 0 on a first visit, or if what was kept is not a number', () => {
+it('finds what an earlier visit kept', () => {
   stubStorage(new Map());
-  expect(loadBest()).toBe(0);
 
-  stubStorage(new Map([[KEY, 'lots']]));
-  expect(loadBest()).toBe(0);
+  savePractice(TALLY);
+  saveDaily(DAILY);
+
+  expect(loadPractice()).toEqual(TALLY);
+  expect(loadDaily()).toEqual(DAILY);
 });
 
-it('plays on without a best total when storage is blocked', () => {
+it('finds the best total from before there were statistics', () => {
+  stubStorage(new Map([[KEY, '241']]));
+
+  expect(loadPractice()).toEqual({ ...NO_GAMES, best: 241 });
+});
+
+it.each(['lots', '3', '{}', '{"number":4,"streak":2,"results":[],"tally":{}}'])(
+  'starts afresh if what was kept is %s',
+  (kept) => {
+    stubStorage(
+      new Map([KEY, 'jellybeans-daily', 'jellybeans-practice'].map((key) => [key, kept])),
+    );
+
+    expect(loadDaily()).toBeNull();
+    expect(loadPractice()).toMatchObject({ played: 0, bands: [0, 0, 0, 0] });
+  },
+);
+
+it('plays on when storage is blocked', () => {
   vi.stubGlobal('localStorage', { getItem: refuse, setItem: refuse });
 
-  expect(loadBest()).toBe(0);
-  expect(() => saveBest(212)).not.toThrow();
+  expect(loadPractice()).toEqual(NO_GAMES);
+  expect(loadDaily()).toBeNull();
+  expect(() => savePractice(TALLY)).not.toThrow();
+  expect(() => saveDaily(DAILY)).not.toThrow();
 });

@@ -1,12 +1,12 @@
 // Pouring into every jar in every round, with the real physics and seeded chance (src/round.ts, src/physics.ts).
 import { describe, expect, it } from 'vitest';
 import { shapeWidth } from '../../src/jar.ts';
+import { seeded } from '../../src/math.ts';
 import { must } from '../../src/must.ts';
 import type { World } from '../../src/physics.ts';
 import { findGaps } from '../../src/reveal.ts';
 import { Round } from '../../src/round.ts';
 import { RANGES, SHAPES, STEP, TIME } from '../../src/tuning.ts';
-import { seeded } from '../support/random.ts';
 
 const nothing = (): void => {};
 const events = {

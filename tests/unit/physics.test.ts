@@ -1,10 +1,10 @@
 // The sound of a bean landing on bare glass (src/physics.ts).
 import { describe, expect, it } from 'vitest';
 import { sizeJar } from '../../src/jar.ts';
+import { seeded } from '../../src/math.ts';
 import { must } from '../../src/must.ts';
 import { addBean, makeWorld, step } from '../../src/physics.ts';
 import { RADII, SHAPES } from '../../src/tuning.ts';
-import { seeded } from '../support/random.ts';
 
 /** Drops one bean down the middle of an empty jar. Returns the steps at which it was heard, and when it hit the base. */
 function dropOne(shapeIndex: number, seed: number) {

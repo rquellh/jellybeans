@@ -1,6 +1,7 @@
 // A whole game: going from jar to jar, the total, the best total, and another game.
 import { fireEvent } from '@testing-library/dom';
 import { describe, expect, it } from 'vitest';
+import { find } from '../../src/must.ts';
 import { scoreOf } from '../../src/rules.ts';
 import {
   advanceTo,
@@ -8,6 +9,7 @@ import {
   buttons,
   clock,
   hold,
+  jarNumber,
   letGo,
   mountPage,
   playJar,
@@ -34,7 +36,7 @@ async function playGame(page: Mounted) {
     if (round > 1) {
       await tap(page.user);
     }
-    expect(screen.getByText(`Round ${round} of 3`)).toBeVisible();
+    expect(jarNumber()).toBe(round);
     const asked = target();
     await playJar(page, seconds);
     jars.push({ target: asked, ...result() });
@@ -53,7 +55,7 @@ describe('after a result', () => {
 
     await hold(user);
     frames.advance(3);
-    expect(screen.getByText('Round 2 of 3')).toBeVisible();
+    expect(jarNumber()).toBe(2);
     expect(screen.queryByText(HINT)).not.toBeInTheDocument();
     expect(clock()).toBe('9.0');
     expect(sound.landed).toBe(landed);
@@ -74,10 +76,10 @@ describe('after a result', () => {
     await hold(user);
     frames.advance(2); // holding on does not count as another press
     await letGo(user);
-    expect(screen.getByText('Round 1 of 3')).toBeVisible();
+    expect(jarNumber()).toBe(1);
 
     await tap(user);
-    expect(screen.getByText('Round 2 of 3')).toBeVisible();
+    expect(jarNumber()).toBe(2);
   });
 
   it('a press held since before it does not skip it', async () => {
@@ -87,7 +89,7 @@ describe('after a result', () => {
     frames.advance(2);
     await letGo(user);
 
-    expect(screen.getByText('Round 1 of 3')).toBeVisible();
+    expect(jarNumber()).toBe(1);
   });
 
   it('a space bar held since before it does not skip it, and a new press does', async () => {
@@ -97,10 +99,10 @@ describe('after a result', () => {
     frames.advance(2);
     fireEvent.keyDown(document.body, { code: 'Space', repeat: true }); // as a held key sends
     await user.keyboard('[/Space]');
-    expect(screen.getByText('Round 1 of 3')).toBeVisible();
+    expect(jarNumber()).toBe(1);
 
     await user.keyboard('[Space]');
-    expect(screen.getByText('Round 2 of 3')).toBeVisible();
+    expect(jarNumber()).toBe(2);
   });
 
   it('the sound button does not go on to the next jar', async () => {
@@ -111,7 +113,7 @@ describe('after a result', () => {
     await page.user.click(button('Mute sound'));
 
     expect(page.sound.muted).toBe(true);
-    expect(screen.getByText('Round 1 of 3')).toBeVisible();
+    expect(jarNumber()).toBe(1);
   });
 });
 
@@ -128,7 +130,7 @@ describe('after the last jar', () => {
     expect(screen.queryByText(HINT)).not.toBeInTheDocument();
 
     frames.advance(1.6);
-    expect(screen.queryByText('Your total')).not.toBeInTheDocument();
+    expect(find('card')).not.toBeVisible();
     frames.advance(0.3);
 
     expect(screen.getByRole('heading', { name: `${total} / 300` })).toBeVisible();
@@ -141,16 +143,22 @@ describe('after the last jar', () => {
       ),
     ).toEqual(jars.map((jar) => [String(jar.target), String(jar.poured), String(jar.score)]));
     expect(screen.getByText('That is your best total yet')).toBeVisible();
-    expect(screen.getByText(`Best ${total}`)).toBeVisible();
     expect(localStorage.getItem(KEY)).toBe(String(total));
 
     expect(screen.getByText('Tap to play again')).toBeVisible();
-    expect(buttons()).toEqual(['Mute sound', 'Share', 'Play again']);
+    expect(buttons()).toEqual([
+      'Daily',
+      'Practice',
+      'Statistics',
+      'Mute sound',
+      'Share',
+      'Play again',
+    ]);
 
     await user.click(button('Play again'));
     frames.advance(2);
-    expect(screen.getByText('Round 1 of 3')).toBeVisible();
-    expect(screen.getByText('Your total')).not.toBeVisible();
+    expect(jarNumber()).toBe(1);
+    expect(find('card')).not.toBeVisible();
     expect(clock()).toBe('6.0');
     const again = await playGame(page);
     expect(again.map((jar) => jar.target)).not.toEqual(jars.map((jar) => jar.target));
@@ -171,8 +179,8 @@ describe('after the last jar', () => {
     await hold(user);
     frames.advance(3);
     await letGo(user);
-    expect(screen.getByText('Round 1 of 3')).toBeVisible();
-    expect(screen.getByText('Your total')).not.toBeVisible();
+    expect(jarNumber()).toBe(1);
+    expect(find('card')).not.toBeVisible();
     expect(screen.getByText('Hold to pour')).toBeVisible();
     expect(clock()).toBe('6.0');
     expect(sound.landed).toBe(landed);
@@ -181,7 +189,7 @@ describe('after the last jar', () => {
     await playGame(page);
     frames.advance(2.5);
     await user.keyboard('[Space]');
-    expect(screen.getByText('Round 1 of 3')).toBeVisible();
+    expect(jarNumber()).toBe(1);
   });
 
   it('lifting the finger that showed the total does not click the button now under it', async () => {
@@ -197,12 +205,11 @@ describe('after the last jar', () => {
   it('a press shows the total sooner, and a better one from before is kept', async () => {
     localStorage.setItem(KEY, '299');
     const page = mountPage();
-    expect(screen.getByText('Best 299')).toBeVisible();
     await playGame(page);
 
     page.frames.advance(0.4);
     await tap(page.user);
-    expect(screen.queryByText('Your total')).not.toBeInTheDocument();
+    expect(find('card')).not.toBeVisible();
     page.frames.advance(0.2);
     await tap(page.user);
 

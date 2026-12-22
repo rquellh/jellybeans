@@ -2,7 +2,8 @@
 import { between, clamp } from './math.ts';
 import type { Random } from './math.ts';
 import { must } from './must.ts';
-import type { TargetRange } from './tuning.ts';
+import { RANGES, SHAPES } from './tuning.ts';
+import type { Shape, TargetRange } from './tuning.ts';
 
 /** A jar that has been counted. */
 export interface Result {
@@ -18,6 +19,24 @@ export function pickTarget([low, high]: TargetRange, random: Random): number {
     target = Math.floor(between(random, low, high + 1));
   } while (target % 5 === 0);
   return target;
+}
+
+/** The jars of one game, in the order they are played. */
+export interface Deal {
+  shapes: Array<Shape>;
+  targets: Array<number>;
+}
+
+/** The same numbers deal the same jars in every browser. Sorting at random would not: each sorts in its own way. */
+export function deal(random: Random): Deal {
+  const shapes = [...SHAPES];
+  for (let last = shapes.length - 1; last > 0; last--) {
+    const pick = Math.floor(random() * (last + 1));
+    const shape = must(shapes[pick]);
+    shapes[pick] = must(shapes[last]);
+    shapes[last] = shape;
+  }
+  return { shapes, targets: RANGES.map((range) => pickTarget(range, random)) };
 }
 
 /** 100 for the exact number, 2 points less for each 1% off, and never below 0. */
