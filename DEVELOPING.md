@@ -59,21 +59,6 @@ address: if `npm start` then shows an old build, unregister the worker in Chrome
 
 `public/icon.svg` is the icon. The PNG icons are pictures of it, so make them again after changing it.
 
-## The iOS app
-
-The app is the same build as the website, with its files inside the app, in a web view made by
-[Capacitor](https://capacitorjs.com/docs/ios). It needs a Mac with Xcode 27 or newer.
-
-```sh
-npm run ios           # build the game and put it into the Xcode project
-npm run ios:open      # open the project in Xcode, to run it in the simulator or on a phone
-```
-
-Run `npm run ios` again after every change to the game: Xcode does not build it. The settings are in
-`capacitor.config.ts`, and the project is in `ios/`. The app has no service worker, as it needs none.
-
-The app's icon and launch screen are pictures of `public/icon.svg` too, in `ios/App/App/Assets.xcassets`.
-
 ## Change how it feels
 
 The settings are in `src/tuning.ts`. These are the ones to try first:

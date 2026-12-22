@@ -7,8 +7,6 @@
     "build": "npm run typecheck && vite build",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "ios": "npm run build && cap sync ios",
-    "ios:open": "cap open ios",
     "lint": "oxlint",
     "start": "vite",
     "test": "vitest run",
@@ -18,9 +16,6 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json"
   },
   "devDependencies": {
-    "@capacitor/cli": "^9.2.0",
-    "@capacitor/core": "^9.2.0",
-    "@capacitor/ios": "^9.2.0",
     "@cloudflare/oxlint-config": "0.2.0",
     "@playwright/test": "^1.65.2",
     "@testing-library/dom": "^10.4.2",
