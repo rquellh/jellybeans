@@ -1,4 +1,4 @@
-# How many jellybeans
+# Jellybeans
 
 A browser game in strict TypeScript and Vite, with no runtime dependencies. Pour a target number of jellybeans by eye
 against a clock, then watch them be counted: three jars, 300 points. `DEVELOPING.md` covers running, checking and
@@ -66,5 +66,5 @@ the report or the page, never for a fixed time: GitHub's machines are slow and h
 
 ## Hosting
 
-GitHub Pages at https://jellybeans.ryanquellhorst.com/, published by `.github/workflows/publish.yml` on every push to `main`. Pull requests run lint, format, Vitest,
+GitHub Pages at https://playjellybeans.com/, published by `.github/workflows/publish.yml` on every push to `main`. Pull requests run lint, format, Vitest,
 Playwright and Semgrep. Pin every action in a workflow to a full commit, with its version in a comment: Semgrep fails on tags.

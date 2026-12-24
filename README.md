@@ -6,7 +6,7 @@
 <p align="center">
   A quick guessing game with a jar, a clock and a lot of jellybeans, in your browser, on a phone or a desktop.
   <br />
-  <a href="https://jellybeans.ryanquellhorst.com/">Start pouring</a>
+  <a href="https://playjellybeans.com/">Start pouring</a>
   ·
   <a href="#about">About</a>
   ·
@@ -95,7 +95,7 @@ Jellybeans #1: 229 / 300
 🔴🔴🔴⚪⚪ 9 missing
 🟢🟢🟢🟢⚪ 10 too many
 🟣🟣🟣🟣⚪ 21 missing
-https://jellybeans.ryanquellhorst.com/
+https://playjellybeans.com/
 ```
 
 The daily sends only the text, with the day's number. A picture of your jars would show your friends how full to pour
