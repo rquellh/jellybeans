@@ -15,7 +15,7 @@ it('has the total, a row of five beans for each jar, and the address', () => {
     '🔴🔴🔴🔴🔴 Exactly right!',
     '🟢🟢🟢⚪⚪ 30 missing',
     '⚪⚪⚪⚪⚪ 180 too many',
-    'https://jellybeans.ryanquellhorst.com/',
+    'https://playjellybeans.com/',
   ]);
 
   expect(shareText(results, 12)).toBe(text.replace('Jellybeans:', 'Jellybeans #12:'));

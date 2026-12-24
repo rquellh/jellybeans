@@ -4,7 +4,7 @@ import { totalOf, verdict } from './rules.ts';
 import type { Result } from './rules.ts';
 
 /** The public address, so that a game played on a copy of the page still links to the real one. */
-export const ADDRESS = 'https://jellybeans.ryanquellhorst.com/';
+export const ADDRESS = 'https://playjellybeans.com/';
 
 /** One bean color for each jar, in the order they are played. */
 const BEANS = ['🔴', '🟢', '🟣'];
