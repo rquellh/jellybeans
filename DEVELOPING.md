@@ -1,4 +1,4 @@
-# Developing How many jellybeans
+# Developing Jellybeans
 
 This is how to run, test, check, build and tune the game. The [README](README.md) says how to play it.
 

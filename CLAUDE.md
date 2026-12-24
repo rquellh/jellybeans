@@ -1,4 +1,4 @@
-# How many jellybeans
+# Jellybeans
 
 A browser game in strict TypeScript and Vite, with no runtime dependencies. Pour a target number of jellybeans by eye
 against a clock, then watch them be counted: three jars, 300 points. `DEVELOPING.md` covers running, checking and
